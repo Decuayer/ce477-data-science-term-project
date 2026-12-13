@@ -10,7 +10,10 @@
 
 This repository contains the end-to-end data science project developed for the CE 477 Data Science course at Izmir University of Economics. The project investigates seismic activity records across Turkey and adjacent regions provided by the Republic of Turkey Ministry of Interior Disaster and Emergency Management Authority (AFAD). 
 
-The primary objective is to build a reproducible, robust data pipeline that ingests raw seismic records, performs comprehensive exploratory data analysis (EDA), executes preprocessing and feature engineering workflows, and prepares balanced representations for downstream predictive modeling.
+The project follows the course assignments as one reproducible pipeline on the same catalogue:
+- **Assignment #1 – Data collection, EDA and preprocessing:** ingestion of the raw AFAD records, exploratory data analysis, cleaning, encoding, discretization and feature engineering, producing the preprocessed dataset used by all later stages.
+- **Assignment #2 – Supervised learning:** multi-class classification of the earthquake severity class (`Micro`, `Minor`, `Light+`) and regression of two numeric targets (magnitude and focal depth).
+- **Assignment #3 – Unsupervised and advanced methods:** association rule mining (Apriori), clustering, ensemble learning (AdaBoost vs. Random Forest) and interpretable AI (partial dependence, ALE and feature importance).
 
 ---
 
@@ -38,13 +41,54 @@ The primary objective is to build a reproducible, robust data pipeline that inge
 │   ├── fig14_decision_tree_visualization.png
 │   ├── fig15_feature_importance_and_spatial_map.png
 │   ├── fig16_confusion_matrices_comparison.png
-│   └── fig17_classification_metrics_comparison.png
+│   ├── fig17_classification_metrics_comparison.png
+│   ├── fig18_regression_magnitude_actual_vs_predicted.png
+│   ├── fig19_regression_depth_actual_vs_predicted.png
+│   ├── fig20_simple_linear_regression_lines.png
+│   ├── fig21_regression_metrics_comparison.png
+│   ├── fig22_regression_coefficients_and_importance.png
+│   ├── fig23_compact_decision_tree.png
+│   ├── fig24_class_balance_experiment.png
+│   ├── fig25_permutation_importance.png
+│   ├── fig26_feature_ablation.png
+│   ├── fig27_regression_residuals.png
+│   ├── fig_assoc_item_support.png             # Assignment #3: association rule mining
+│   ├── fig_assoc_lightplus_rules_type_ablation.png
+│   ├── fig_assoc_rules_support_confidence.png
+│   ├── fig_assoc_single_item_lift_heatmap.png
+│   ├── fig_assoc_tectonic_zones_map.png
+│   ├── fig_ens_adaboost_tuning.png            # Assignment #3 Part 3: AdaBoost validation tuning
+│   ├── fig_ens_boosting_curve.png             # Train/validation boosting curves
+│   ├── fig_ens_rf_trees_curve.png             # Random Forest: validation macro F1 vs. number of trees
+│   ├── fig_ens_confusion_matrices.png         # Test confusion matrices (DT, AdaBoost, RF)
+│   ├── fig_ens_metrics_comparison.png         # Weighted vs. macro test metrics
+│   ├── fig_ens_class_balance.png              # Cost-sensitive ensembles, Light+ precision-recall
+│   ├── fig_ens_boundary_error.png             # Error rate by distance to the magnitude class boundary
+│   ├── fig_xai_pdp_ice_magnitude.png          # Assignment #3 Part 4: PDP + ICE (magnitude regression)
+│   ├── fig_xai_pdp_ice_depth.png              # PDP + ICE (depth regression)
+│   ├── fig_xai_pdp_type_effects.png           # Categorical PDP of the magnitude type
+│   ├── fig_xai_pdp_2d_location.png            # 2D PDP latitude x longitude
+│   ├── fig_xai_ale_vs_pdp.png                 # ALE vs. PDP
+│   ├── fig_xai_rf_importance.png              # Random Forest MDI vs. permutation importance
+│   └── fig_xai_rf_grouped_importance.png      # Grouped permutation importance
 ├── notebooks/
 │   ├── 00_afad_earthquake_data_collection.ipynb  # Data retrieval pipeline (API and cloud fallback)
 │   ├── 01_dataset_analysis.ipynb                 # EDA, statistical analysis, and preprocessing
-│   └── 02_classification_analysis.ipynb          # Assignment #2: Multi-class seismic severity classification
+│   ├── 02_classification_analysis.ipynb          # Assignment #2: Multi-class seismic severity classification
+│   ├── 03_regression_analysis.ipynb              # Assignment #2: Magnitude and depth regression
+│   ├── 04_association_mining.ipynb               # Assignment #3: Apriori association rule mining
+│   ├── 07_ensemble_learning.ipynb                # Assignment #3 Part 3: AdaBoost vs. Random Forest
+│   └── 08_interpretable_ai.ipynb                 # Assignment #3 Part 4: PDP/ICE/ALE and Random Forest importance
+├── results/                                   # Result tables exported by the notebooks
+│   ├── cls_*.csv                              # Classification (02): metrics, tuning, class balance, ablation, CIs
+│   ├── reg_*.csv                              # Regression (03): test summary, data facts, ablation, bootstrap, timing
+│   ├── assoc_*.csv                            # Association mining (04): rule tables and single-item lift
+│   ├── ens_*.csv                              # Ensemble learning (07): grids, test metrics, timing, experiments
+│   ├── xai_*.csv                              # Interpretable AI (08): permutation importance, PDP/ALE values, RF importance
+│   └── ens_xai_summary.json                   # Headline numbers of notebooks 07 and 08
 ├── run_classification.py                      # Standalone classification training & evaluation script
-├── requirements.txt                           # Python package dependencies
+├── run_regression.py                          # Standalone regression training & evaluation script
+├── requirements.txt                           # Pinned Python package dependencies
 ├── .gitignore                                 # System and environment exclusions
 └── README.md                                  # Project documentation
 ```
@@ -61,7 +105,7 @@ The statistical and descriptive inspection (`notebooks/01_dataset_analysis.ipynb
 - **Dimensionality and Metadata Inspection:** Structural checks and type verification across spatial, temporal, and magnitude attributes.
 - **Missing Value Auditing:** Quantitative analysis of completeness across features.
 - **Categorical and Ordinal Distributions:** Evaluation of magnitude measurement types (e.g., $M_w$, $M_l$) and geographical event classifications.
-- **Dispersion and Dispersion Analytics:** Interquartile range (IQR) boxplots and continuous frequency histograms evaluating earthquake depth and magnitude.
+- **Dispersion Analytics:** Interquartile range (IQR) boxplots and continuous frequency histograms evaluating earthquake depth and magnitude.
 - **Bivariate and Spatial Relationships:** Depth-magnitude interaction scatter plots and geographical coordinate mappings.
 - **Temporal Trends:** Longitudinal event frequencies and seasonal variance tracking.
 
@@ -78,13 +122,36 @@ The statistical and descriptive inspection (`notebooks/01_dataset_analysis.ipynb
 - **Stratified Partitioning:** Split into **60% Training** ($92,063$ events), **20% Validation** ($30,688$ events), and **20% Testing** ($30,688$ events) sets, fitting all feature encoders and `StandardScaler` transformations strictly on the Training set.
 - **Classification Algorithms:** Training, validation hyperparameter tuning, and testing evaluation of four classifiers: **Decision Tree Classifier**, **Random Forest Classifier**, **Logistic Regression**, and **Gradient Boosting (`HistGradientBoostingClassifier`)**.
 - **Model Visualization and Evaluation:** Decision Tree rule structure plotting (`fig14`), Gini feature importance and spatial tectonic prediction mapping (`fig15`), normalized confusion matrices (`fig16`), and comparative evaluation across **Accuracy, Precision, Recall, and F1-Score** (`fig17`).
+- **Additional Experiments:** Per-class metrics with a majority-class baseline, validation-set tuning of the remaining classifiers, cost-sensitive (class-balanced) training (`fig24`), a compact depth-3 decision tree (`fig23`), feature-group ablation (`fig26`), permutation importance (`fig25`), bootstrap 95% confidence intervals on the testing set, and an out-of-fold target-encoding sensitivity check (`results/cls_*`).
+
+### 3.5. Regression (`notebooks/03_regression_analysis.ipynb`)
+- **Targets:** Two numeric targets modelled independently – `magnitude` and focal `depth` (km). Each target uses the other one as an additional predictor, next to the coordinates, `rms`, `year`, cyclic month/hour features and the `type_*` columns; all target-derived columns are excluded.
+- **Depth Filter:** For the depth target, events with the fixed default depth of exactly 7.00 km and events shallower than 1 km are removed ($123,903$ events remain).
+- **Partitioning:** **70% Training / 30% Testing** split (`random_state=42`), with province frequency / mean-target encodings and the `StandardScaler` fitted on the training split only.
+- **Regression Algorithms:** **Linear Regression**, **Random Forest Regressor**, and **Gradient Boosting (`HistGradientBoostingRegressor`)**, compared against a mean predictor using **RMSE, MAPE and Pearson r** (MAE and $R^2$ reported additionally).
+- **Visualization and Diagnostics:** Actual vs. predicted plots (`fig18`, `fig19`), simple linear regression lines (`fig20`), metric comparison (`fig21`), coefficients and feature importances (`fig22`), and additional experiments – data facts, univariate correlations, ablation, residual analysis (`fig27`) and paired bootstrap of RMSE differences (`results/reg_*`).
+
+### 3.6. Association Rule Mining (`notebooks/04_association_mining.ipynb`)
+- **Transactions:** Each earthquake is one transaction of six items – magnitude class, depth range (with the AFAD default depth of 7.00 km as its own item), approximate tectonic zone (distance to simplified NAFZ/EAFZ traces and coordinate boxes), season, time of day and magnitude type – one-hot encoded with `TransactionEncoder`.
+- **Frequent Itemsets:** **Apriori** (`mlxtend`) with `min_support = 0.01`, plus a targeted run with `min_support = 0.002` for the rare `Light+` class.
+- **Rule Evaluation:** Rules with lift > 1 are described by **support, confidence, lift, leverage and conviction**, redundant rules are pruned, and the rules with a magnitude-class consequent are analysed, including how much of them is explained by catalogue metadata (`fig_assoc_*`, `results/assoc_*`).
+
+### 3.7. Ensemble Learning (`notebooks/07_ensemble_learning.ipynb`)
+- **Setup:** Re-uses the Assignment #2 classification split (60/20/20, 19 leakage-free features) with assertions that reproduce the Assignment #2 numbers; the Decision Tree is the common base learner.
+- **Ensembles:** **AdaBoost (SAMME)** and **Random Forest**, both tuned on the validation set with macro F1 (`staged_predict` for the number of boosting rounds, out-of-bag score for the forest).
+- **Evaluation:** Test-set comparison against the single Decision Tree and a majority-class baseline (per-class metrics, ROC-AUC, Light+ PR-AUC, training cost), paired bootstrap confidence intervals, cost-sensitive variants, an error analysis near the magnitude class boundaries and a bias–variance view (`fig_ens_*`, `results/ens_*`).
+
+### 3.8. Interpretable AI (`notebooks/08_interpretable_ai.ipynb`)
+- **Feature effects:** Partial dependence with centred ICE curves, categorical PDP of the magnitude type, 2D latitude × longitude PDP and first-order ALE for the Assignment #2 magnitude and depth regression models.
+- **Feature importance:** MDI (Gini) importance, permutation importance and grouped permutation importance of the Part 3 Random Forest (`fig_xai_*`, `results/xai_*`).
+- **Summary:** Headline numbers of both notebooks are exported to `results/ens_xai_summary.json`.
 
 ---
 
 ## 4. Environment and Setup
 
 ### Prerequisites
-- Python 3.10 or higher
+- Python 3.10–3.12 (tested on Python 3.12; the pinned package versions do not install on Python 3.14)
 - Jupyter Notebook / JupyterLab environment
 
 ### Installation
@@ -103,7 +170,7 @@ The statistical and descriptive inspection (`notebooks/01_dataset_analysis.ipynb
 
 3. Install required dependencies:
    ```bash
-   pip install numpy pandas matplotlib seaborn scikit-learn imbalanced-learn requests
+   pip install -r requirements.txt
    ```
 
 ---
@@ -117,4 +184,14 @@ The analysis and preprocessing stages can be reproduced sequentially:
 2. **Analysis and Preprocessing:**
    Execute `notebooks/01_dataset_analysis.ipynb` to reproduce the statistical figures in `figures/` and export `data/afad_earthquake_data_preprocessed.csv`.
 3. **Classification Modeling:**
-   Execute `notebooks/02_classification_analysis.ipynb` to train and evaluate the classification models and export `fig14`–`fig17` to `figures/`.
+   Execute `notebooks/02_classification_analysis.ipynb` to train and evaluate the classification models and export `fig14`–`fig17`, `fig23`–`fig26` and `results/cls_*`.
+4. **Regression Modeling:**
+   Execute `notebooks/03_regression_analysis.ipynb` to train and evaluate the regression models and export `fig18`–`fig22`, `fig27` and `results/reg_*`.
+5. **Association Rule Mining:**
+   Execute `notebooks/04_association_mining.ipynb` to mine the association rules and export `fig_assoc_*` and `results/assoc_*`.
+6. **Ensemble Learning:**
+   Execute `notebooks/07_ensemble_learning.ipynb` (about 10 minutes on a laptop CPU) to tune and compare AdaBoost and Random Forest and export `fig_ens_*` and `results/ens_*`.
+7. **Interpretable AI:**
+   Execute `notebooks/08_interpretable_ai.ipynb` after step 6 (it reads the selected Random Forest parameters from `results/ens_xai_summary.json`) to export `fig_xai_*` and `results/xai_*`.
+
+Any notebook can also be run headless from the repository root: `jupyter nbconvert --to notebook --execute --inplace notebooks/<name>.ipynb`.
