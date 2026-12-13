@@ -63,7 +63,8 @@
         "Light+ F1": 0.0,
         "ROC-AUC (OvR, Macro)": 0.5,
         "PR-AUC (Light+)": 0.0313,
-        "Train seconds": 0.0014
+        "Train seconds (1 core)": 0.0016,
+        "Train seconds (all cores)": 0.0016
       },
       "Decision Tree": {
         "Accuracy": 0.7184,
@@ -74,7 +75,8 @@
         "Light+ F1": 0.3809,
         "ROC-AUC (OvR, Macro)": 0.8011,
         "PR-AUC (Light+)": 0.401,
-        "Train seconds": 0.6862
+        "Train seconds (1 core)": 0.7023,
+        "Train seconds (all cores)": 0.7023
       },
       "AdaBoost": {
         "Accuracy": 0.725,
@@ -85,7 +87,8 @@
         "Light+ F1": 0.4317,
         "ROC-AUC (OvR, Macro)": 0.7908,
         "PR-AUC (Light+)": 0.4401,
-        "Train seconds": 26.7978
+        "Train seconds (1 core)": 26.7608,
+        "Train seconds (all cores)": 26.7608
       },
       "Random Forest": {
         "Accuracy": 0.7483,
@@ -96,7 +99,8 @@
         "Light+ F1": 0.4198,
         "ROC-AUC (OvR, Macro)": 0.8404,
         "PR-AUC (Light+)": 0.4807,
-        "Train seconds": 9.567
+        "Train seconds (1 core)": 80.7085,
+        "Train seconds (all cores)": 9.67
       }
     },
     "bootstrap_adaboost_minus_rf": {
@@ -188,7 +192,7 @@
       "AdaBoost": 0.1298,
       "Random Forest": 0.3953
     },
-    "runtime_seconds": 440.5
+    "runtime_seconds": 610.2
   },
   "xai": {
     "regression_reproduction_test_rmse": {
@@ -337,6 +341,6 @@
       "Depth": 0.0529,
       "Quality (rms)": 0.02
     },
-    "runtime_seconds": 71.6
+    "runtime_seconds": 76.1
   }
 }
