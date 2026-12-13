@@ -1,0 +1,342 @@
+{
+  "ensemble": {
+    "split": {
+      "train": 92063,
+      "validation": 30688,
+      "test": 30688,
+      "features": [
+        "latitude",
+        "longitude",
+        "depth",
+        "rms",
+        "year",
+        "month_sin",
+        "month_cos",
+        "hour_sin",
+        "hour_cos",
+        "type_ML",
+        "type_Md",
+        "type_Ml",
+        "type_Mw",
+        "type_Other",
+        "province_freq",
+        "province_seismic_index",
+        "log_depth",
+        "log_rms",
+        "lat_lon_interaction"
+      ]
+    },
+    "selection_criterion": "validation macro F1",
+    "selected_hyperparameters": {
+      "decision_tree": {
+        "max_depth": 20,
+        "min_samples_leaf": 25,
+        "criterion": "gini"
+      },
+      "adaboost": {
+        "max_depth": 8,
+        "learning_rate": 0.5,
+        "n_estimators": 69,
+        "algorithm": "SAMME",
+        "base_estimator": "DecisionTreeClassifier"
+      },
+      "random_forest": {
+        "max_depth": 24,
+        "min_samples_leaf": 1,
+        "max_features": 0.5,
+        "n_estimators": 300
+      }
+    },
+    "validation_macro_f1": {
+      "decision_tree": 0.5573,
+      "adaboost": 0.5893,
+      "random_forest": 0.5858
+    },
+    "rf_oob_accuracy": 0.7424,
+    "test_metrics": {
+      "Majority baseline": {
+        "Accuracy": 0.6691,
+        "F1-Score (Weighted)": 0.5364,
+        "F1-Score (Macro)": 0.2672,
+        "Light+ Precision": 0.0,
+        "Light+ Recall": 0.0,
+        "Light+ F1": 0.0,
+        "ROC-AUC (OvR, Macro)": 0.5,
+        "PR-AUC (Light+)": 0.0313,
+        "Train seconds": 0.0014
+      },
+      "Decision Tree": {
+        "Accuracy": 0.7184,
+        "F1-Score (Weighted)": 0.7037,
+        "F1-Score (Macro)": 0.5593,
+        "Light+ Precision": 0.5008,
+        "Light+ Recall": 0.3073,
+        "Light+ F1": 0.3809,
+        "ROC-AUC (OvR, Macro)": 0.8011,
+        "PR-AUC (Light+)": 0.401,
+        "Train seconds": 0.6862
+      },
+      "AdaBoost": {
+        "Accuracy": 0.725,
+        "F1-Score (Weighted)": 0.712,
+        "F1-Score (Macro)": 0.5823,
+        "Light+ Precision": 0.5381,
+        "Light+ Recall": 0.3604,
+        "Light+ F1": 0.4317,
+        "ROC-AUC (OvR, Macro)": 0.7908,
+        "PR-AUC (Light+)": 0.4401,
+        "Train seconds": 26.7978
+      },
+      "Random Forest": {
+        "Accuracy": 0.7483,
+        "F1-Score (Weighted)": 0.7275,
+        "F1-Score (Macro)": 0.5879,
+        "Light+ Precision": 0.6035,
+        "Light+ Recall": 0.3219,
+        "Light+ F1": 0.4198,
+        "ROC-AUC (OvR, Macro)": 0.8404,
+        "PR-AUC (Light+)": 0.4807,
+        "Train seconds": 9.567
+      }
+    },
+    "bootstrap_adaboost_minus_rf": {
+      "Accuracy": {
+        "diff": -0.0233,
+        "ci95": [
+          -0.0274,
+          -0.019
+        ],
+        "excludes_zero": true
+      },
+      "Macro F1": {
+        "diff": -0.0056,
+        "ci95": [
+          -0.0156,
+          0.0045
+        ],
+        "excludes_zero": false
+      },
+      "Light+ Recall": {
+        "diff": 0.0385,
+        "ci95": [
+          0.0101,
+          0.0635
+        ],
+        "excludes_zero": true
+      },
+      "Light+ F1": {
+        "diff": 0.0119,
+        "ci95": [
+          -0.0162,
+          0.0376
+        ],
+        "excludes_zero": false
+      }
+    },
+    "class_balance_test": {
+      "AdaBoost Default": {
+        "Light+ Precision": 0.5381,
+        "Light+ Recall": 0.3604,
+        "Macro F1": 0.5823
+      },
+      "AdaBoost Balanced": {
+        "Light+ Precision": 0.2992,
+        "Light+ Recall": 0.6875,
+        "Macro F1": 0.5553
+      },
+      "Random Forest Default": {
+        "Light+ Precision": 0.6035,
+        "Light+ Recall": 0.3219,
+        "Macro F1": 0.5879
+      },
+      "Random Forest Balanced": {
+        "Light+ Precision": 0.5601,
+        "Light+ Recall": 0.3302,
+        "Macro F1": 0.5845
+      }
+    },
+    "boundary_error_rate_test": {
+      "0.0": {
+        "Decision Tree": 0.4391,
+        "AdaBoost": 0.4368,
+        "Random Forest": 0.4298
+      },
+      "0.1": {
+        "Decision Tree": 0.3272,
+        "AdaBoost": 0.3197,
+        "Random Forest": 0.2995
+      },
+      "0.2": {
+        "Decision Tree": 0.2436,
+        "AdaBoost": 0.2335,
+        "Random Forest": 0.2083
+      },
+      "≥0.3": {
+        "Decision Tree": 0.1997,
+        "AdaBoost": 0.1931,
+        "Random Forest": 0.1612
+      }
+    },
+    "adaboost_weight_share_by_boundary_bin": {
+      "0.0": 0.2546,
+      "0.1": 0.2093,
+      "0.2": 0.1797,
+      "≥0.3": 0.3563
+    },
+    "train_val_macro_f1_gap": {
+      "Decision Tree": 0.0831,
+      "AdaBoost": 0.1298,
+      "Random Forest": 0.3953
+    },
+    "runtime_seconds": 440.5
+  },
+  "xai": {
+    "regression_reproduction_test_rmse": {
+      "magnitude": 0.2942,
+      "depth": 7.5147
+    },
+    "regression_subsample_size": 5000,
+    "regression_top5_permutation_rmse_increase": {
+      "magnitude": {
+        "year": 0.1165,
+        "type_Other": 0.0673,
+        "type_Mw": 0.0642,
+        "type_Md": 0.0366,
+        "depth": 0.0317
+      },
+      "depth": {
+        "latitude": 0.9655,
+        "longitude": 0.6074,
+        "province_target_mean": 0.6023,
+        "magnitude": 0.5615,
+        "rms": 0.5188
+      }
+    },
+    "pdp_range": {
+      "magnitude": {
+        "year": 0.7447,
+        "depth": 0.2282,
+        "longitude": 0.1233,
+        "latitude": 0.1103,
+        "rms": 0.1335
+      },
+      "depth": {
+        "latitude": 4.2395,
+        "longitude": 1.5658,
+        "magnitude": 6.8307,
+        "rms": 1.9288,
+        "year": 2.5758
+      }
+    },
+    "pdp_change_grid_end_minus_start": {
+      "magnitude": {
+        "year": -0.6276,
+        "depth": 0.1457,
+        "longitude": 0.0541,
+        "latitude": -0.0989,
+        "rms": 0.1295
+      },
+      "depth": {
+        "latitude": -3.0135,
+        "longitude": -1.1644,
+        "magnitude": 6.384,
+        "rms": 0.2485,
+        "year": -0.5066
+      }
+    },
+    "type_pdp_shift": {
+      "magnitude": {
+        "ML": 0.0554,
+        "Md": -0.0809,
+        "Ml": 0.2184,
+        "Mw": 0.7347,
+        "Other": 1.1183
+      },
+      "depth": {
+        "ML": 0.5818,
+        "Md": -0.2961,
+        "Ml": -0.0972,
+        "Mw": -0.1643,
+        "Other": -0.1785
+      }
+    },
+    "ale_vs_pdp": {
+      "magnitude": {
+        "year": {
+          "ale_range": 0.3432,
+          "pdp_range": 0.4589,
+          "max_abs_diff": 0.1163
+        },
+        "depth": {
+          "ale_range": 0.227,
+          "pdp_range": 0.2761,
+          "max_abs_diff": 0.0471
+        },
+        "longitude": {
+          "ale_range": 0.0929,
+          "pdp_range": 0.1208,
+          "max_abs_diff": 0.0205
+        },
+        "latitude": {
+          "ale_range": 0.1242,
+          "pdp_range": 0.1015,
+          "max_abs_diff": 0.0255
+        },
+        "rms": {
+          "ale_range": 0.1112,
+          "pdp_range": 0.1295,
+          "max_abs_diff": 0.0184
+        }
+      },
+      "depth": {
+        "latitude": {
+          "ale_range": 3.2787,
+          "pdp_range": 3.6959,
+          "max_abs_diff": 2.758
+        },
+        "longitude": {
+          "ale_range": 1.9064,
+          "pdp_range": 1.5579,
+          "max_abs_diff": 0.8388
+        },
+        "magnitude": {
+          "ale_range": 3.2926,
+          "pdp_range": 3.782,
+          "max_abs_diff": 0.436
+        },
+        "rms": {
+          "ale_range": 1.925,
+          "pdp_range": 1.829,
+          "max_abs_diff": 0.8581
+        },
+        "year": {
+          "ale_range": 1.464,
+          "pdp_range": 1.5078,
+          "max_abs_diff": 0.4513
+        }
+      }
+    },
+    "rf_top5_mdi": {
+      "latitude": 0.103,
+      "longitude": 0.0958,
+      "lat_lon_interaction": 0.094,
+      "log_depth": 0.0912,
+      "depth": 0.0898
+    },
+    "rf_top5_permutation_macro_f1_drop": {
+      "type_Other": 0.083,
+      "year": 0.0757,
+      "type_Mw": 0.0495,
+      "depth": 0.025,
+      "log_depth": 0.0234
+    },
+    "rf_grouped_permutation_macro_f1_drop": {
+      "Magnitude type": 0.1762,
+      "Time": 0.0922,
+      "Location": 0.0853,
+      "Depth": 0.0529,
+      "Quality (rms)": 0.02
+    },
+    "runtime_seconds": 71.6
+  }
+}
