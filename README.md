@@ -38,11 +38,27 @@ The primary objective is to build a reproducible, robust data pipeline that inge
 │   ├── fig14_decision_tree_visualization.png
 │   ├── fig15_feature_importance_and_spatial_map.png
 │   ├── fig16_confusion_matrices_comparison.png
-│   └── fig17_classification_metrics_comparison.png
+│   ├── fig17_classification_metrics_comparison.png
+│   ├── fig_ens_adaboost_tuning.png            # Assignment #3 Part 3: AdaBoost validation tuning
+│   ├── fig_ens_boosting_curve.png             # Train/validation boosting curves
+│   ├── fig_ens_rf_trees_curve.png             # Random Forest: validation macro F1 vs. number of trees
+│   ├── fig_ens_confusion_matrices.png         # Test confusion matrices (DT, AdaBoost, RF)
+│   ├── fig_ens_metrics_comparison.png         # Weighted vs. macro test metrics
+│   ├── fig_ens_class_balance.png              # Cost-sensitive ensembles, Light+ precision-recall
+│   ├── fig_ens_boundary_error.png             # Error rate by distance to the magnitude class boundary
+│   ├── fig_xai_pdp_ice_magnitude.png          # Assignment #3 Part 4: PDP + ICE (magnitude regression)
+│   ├── fig_xai_pdp_ice_depth.png              # PDP + ICE (depth regression)
+│   ├── fig_xai_pdp_type_effects.png           # Categorical PDP of the magnitude type
+│   ├── fig_xai_pdp_2d_location.png            # 2D PDP latitude x longitude
+│   ├── fig_xai_ale_vs_pdp.png                 # ALE vs. PDP
+│   ├── fig_xai_rf_importance.png              # Random Forest MDI vs. permutation importance
+│   └── fig_xai_rf_grouped_importance.png      # Grouped permutation importance
 ├── notebooks/
 │   ├── 00_afad_earthquake_data_collection.ipynb  # Data retrieval pipeline (API and cloud fallback)
 │   ├── 01_dataset_analysis.ipynb                 # EDA, statistical analysis, and preprocessing
-│   └── 02_classification_analysis.ipynb          # Assignment #2: Multi-class seismic severity classification
+│   ├── 02_classification_analysis.ipynb          # Assignment #2: Multi-class seismic severity classification
+│   ├── 07_ensemble_learning.ipynb                # Assignment #3 Part 3: AdaBoost vs. Random Forest
+│   └── 08_interpretable_ai.ipynb                 # Assignment #3 Part 4: PDP/ICE/ALE and Random Forest importance
 ├── run_classification.py                      # Standalone classification training & evaluation script
 ├── requirements.txt                           # Python package dependencies
 ├── .gitignore                                 # System and environment exclusions
@@ -78,6 +94,16 @@ The statistical and descriptive inspection (`notebooks/01_dataset_analysis.ipynb
 - **Stratified Partitioning:** Split into **60% Training** ($92,063$ events), **20% Validation** ($30,688$ events), and **20% Testing** ($30,688$ events) sets, fitting all feature encoders and `StandardScaler` transformations strictly on the Training set.
 - **Classification Algorithms:** Training, validation hyperparameter tuning, and testing evaluation of four classifiers: **Decision Tree Classifier**, **Random Forest Classifier**, **Logistic Regression**, and **Gradient Boosting (`HistGradientBoostingClassifier`)**.
 - **Model Visualization and Evaluation:** Decision Tree rule structure plotting (`fig14`), Gini feature importance and spatial tectonic prediction mapping (`fig15`), normalized confusion matrices (`fig16`), and comparative evaluation across **Accuracy, Precision, Recall, and F1-Score** (`fig17`).
+
+### 3.5. Ensemble Learning (`notebooks/07_ensemble_learning.ipynb`)
+- **Setup:** Re-uses the Assignment #2 classification split (60/20/20, 19 leakage-free features) with assertions that reproduce the Assignment #2 numbers; the Decision Tree is the common base learner.
+- **Ensembles:** **AdaBoost (SAMME)** and **Random Forest**, both tuned on the validation set with macro F1 (`staged_predict` for the number of boosting rounds, out-of-bag score for the forest).
+- **Evaluation:** Test-set comparison against the single Decision Tree and a majority-class baseline (per-class metrics, ROC-AUC, Light+ PR-AUC, training cost), paired bootstrap confidence intervals, cost-sensitive variants, an error analysis near the magnitude class boundaries and a bias–variance view (`fig_ens_*`, `results/ens_*`).
+
+### 3.6. Interpretable AI (`notebooks/08_interpretable_ai.ipynb`)
+- **Feature effects:** Partial dependence with centred ICE curves, categorical PDP of the magnitude type, 2D latitude × longitude PDP and first-order ALE for the Assignment #2 magnitude and depth regression models.
+- **Feature importance:** MDI (Gini) importance, permutation importance and grouped permutation importance of the Part 3 Random Forest (`fig_xai_*`, `results/xai_*`).
+- **Summary:** Headline numbers of both notebooks are exported to `results/ens_xai_summary.json`.
 
 ---
 
@@ -118,3 +144,7 @@ The analysis and preprocessing stages can be reproduced sequentially:
    Execute `notebooks/01_dataset_analysis.ipynb` to reproduce the statistical figures in `figures/` and export `data/afad_earthquake_data_preprocessed.csv`.
 3. **Classification Modeling:**
    Execute `notebooks/02_classification_analysis.ipynb` to train and evaluate the classification models and export `fig14`–`fig17` to `figures/`.
+4. **Ensemble Learning:**
+   Execute `notebooks/07_ensemble_learning.ipynb` (about 8 minutes on a laptop CPU) to tune and compare AdaBoost and Random Forest and export `fig_ens_*` and `results/ens_*`.
+5. **Interpretable AI:**
+   Execute `notebooks/08_interpretable_ai.ipynb` after step 4 (it reads the selected Random Forest parameters from `results/ens_xai_summary.json`) to export `fig_xai_*` and `results/xai_*`.
