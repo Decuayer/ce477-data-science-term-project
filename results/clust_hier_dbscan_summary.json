@@ -1,0 +1,108 @@
+{
+  "dataset_rows": 153439,
+  "hierarchical": {
+    "sample_size": 4000,
+    "full_condensed_gb": 87.71,
+    "full_matrix_gb": 175.41,
+    "features": [
+      "latitude",
+      "longitude",
+      "depth",
+      "magnitude",
+      "rms"
+    ],
+    "cophenetic_single": 0.7745800311567432,
+    "cophenetic_complete": 0.7052474247282484,
+    "selected_k": 3,
+    "pca_var_explained": [
+      0.27501834746594767,
+      0.21192538097272867
+    ],
+    "metrics_at_selected_k": {
+      "Single": {
+        "linkage": "Single",
+        "k": 3,
+        "silhouette": 0.7385140837751057,
+        "davies_bouldin": 0.15503233156733864,
+        "calinski_harabasz": 45.340232117997154,
+        "max_cluster_pct": 99.95,
+        "min_cluster_size": 1,
+        "n_singletons": 2
+      },
+      "Complete": {
+        "linkage": "Complete",
+        "k": 3,
+        "silhouette": 0.6080910336003379,
+        "davies_bouldin": 0.6768923195558397,
+        "calinski_harabasz": 387.2343834040135,
+        "max_cluster_pct": 98.05,
+        "min_cluster_size": 3,
+        "n_singletons": 0
+      }
+    }
+  },
+  "dbscan": {
+    "earth_radius_km": 6371.0,
+    "min_samples": 100,
+    "eps_km": 12.0,
+    "eps_rad": 0.0018835347669125726,
+    "n_clusters": 70,
+    "noise_count": 34665,
+    "noise_pct": 22.592,
+    "clustered_count": 118774,
+    "clustered_pct": 77.408,
+    "k100_elbow_pct_at_12km": 66.64,
+    "top5_clusters": [
+      {
+        "cluster_id": 4,
+        "dominant_province": "İzmir",
+        "count": 24427,
+        "pct_of_catalog": 15.919681436922817,
+        "mean_lat": 38.742115275310105,
+        "mean_lon": 27.095009764195357,
+        "mean_depth": 8.643681172473084,
+        "mean_mag": 2.8720063863757317
+      },
+      {
+        "cluster_id": 0,
+        "dominant_province": "Kahramanmaraş",
+        "count": 23938,
+        "pct_of_catalog": 15.600988014781118,
+        "mean_lat": 37.8278891753697,
+        "mean_lon": 37.47624552719525,
+        "mean_depth": 8.143584677082464,
+        "mean_mag": 2.9426476731556526
+      },
+      {
+        "cluster_id": 8,
+        "dominant_province": "Kütahya",
+        "count": 12051,
+        "pct_of_catalog": 7.853935440142337,
+        "mean_lat": 39.38802797610157,
+        "mean_lon": 29.21242133100987,
+        "mean_depth": 7.965524022902663,
+        "mean_mag": 2.7833208862335077
+      },
+      {
+        "cluster_id": 2,
+        "dominant_province": "Muğla",
+        "count": 11992,
+        "pct_of_catalog": 7.815483677552643,
+        "mean_lat": 37.04536170196798,
+        "mean_lon": 28.206823305537025,
+        "mean_depth": 9.386174116077385,
+        "mean_mag": 2.821464309539693
+      },
+      {
+        "cluster_id": 3,
+        "dominant_province": "Van",
+        "count": 10439,
+        "pct_of_catalog": 6.803355079217148,
+        "mean_lat": 38.69940159114858,
+        "mean_lon": 43.354621843088424,
+        "mean_depth": 8.127500718459622,
+        "mean_mag": 2.9124724590478017
+      }
+    ]
+  }
+}
