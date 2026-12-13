@@ -1,0 +1,21 @@
+{
+  "k": 5,
+  "features": [
+    "latitude",
+    "longitude",
+    "depth",
+    "magnitude"
+  ],
+  "n_init": 20,
+  "runtime_sec": 0.7949178218841553,
+  "inertia": 260806.64266003403,
+  "silhouette_sampled_mean": 0.3138030849373373,
+  "davies_bouldin": 1.0213891267286475,
+  "calinski_harabasz": 51910.55681673893,
+  "ARI_kmeans4f_vs_dbscan": 0.23656970212818337,
+  "NMI_kmeans4f_vs_dbscan": 0.39858051455940624,
+  "ARI_kmeansLoc_vs_dbscan": 0.47824691750330783,
+  "NMI_kmeansLoc_vs_dbscan": 0.6336128339890028,
+  "dbscan_runtime_sec": 4.8855273723602295,
+  "dbscan_n_clusters": 70
+}

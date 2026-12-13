@@ -1,0 +1,8 @@
+,K-Means (k = 5),Hierarchical – single,Hierarchical – complete,DBSCAN (haversine)
+Data used,"All 153,439 events","4,000 stratified sample","4,000 stratified sample","All 153,439 events"
+Distance / features,"Euclidean, 4 std. features","Euclidean, 5 std. features","Euclidean, 5 std. features","Haversine, lat/lon"
+Clusters,5 (convex),3 (chained),3 (compact),70 (arbitrary shape)
+Largest cluster,31.8%,99.95%,98.05%,15.9%
+Noise,none,none,none,22.6%
+Silhouette,0.314 (3×10k sample),0.739 (sample),0.608 (sample),"0.160 (8k sample, notebook 06)"
+Runtime,0.8 s,< 1 s on sample,< 1 s on sample,4.9 s
