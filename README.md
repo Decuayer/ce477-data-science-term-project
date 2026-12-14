@@ -57,12 +57,16 @@ The project follows the course assignments as one reproducible pipeline on the s
 │   ├── fig_assoc_rules_support_confidence.png
 │   ├── fig_assoc_single_item_lift_heatmap.png
 │   ├── fig_assoc_tectonic_zones_map.png
-│   ├── fig_clust_hier_dendrogram_single.png # Assignment #3 Part 2: Hierarchical single-linkage dendrogram
+│   ├── fig_clust_kmeans_k_selection.png       # Assignment #3 Part 2: K-Means elbow, silhouette and Davies–Bouldin vs. k
+│   ├── fig_clust_kmeans_map.png               # K-Means (k = 5) clusters on the map
+│   ├── fig_clust_kmeans_depth_magnitude.png   # K-Means clusters in the magnitude–depth plane
+│   ├── fig_clust_kmeans_location_only.png     # Location-only K-Means with the simplified fault traces
+│   ├── fig_clust_hier_dendrogram_single.png   # Hierarchical single-linkage dendrogram
 │   ├── fig_clust_hier_dendrogram_complete.png # Hierarchical complete-linkage dendrogram
-│   ├── fig_clust_hier_pca_and_metrics.png   # Silhouette vs. k and 2D PCA cluster projections
-│   ├── fig_clust_dbscan_kdistance.png       # Haversine k-distance elbow curve (N = 153,439)
-│   ├── fig_clust_dbscan_map.png             # Geographic map of Haversine DBSCAN seismic clusters
-│   ├── fig_clust_dbscan_sizes_and_sensitivity.png # DBSCAN cluster sizes, noise ratio & eps sensitivity
+│   ├── fig_clust_hier_pca_and_metrics.png     # Silhouette vs. k and 2D PCA cluster projections
+│   ├── fig_clust_dbscan_kdistance.png         # Haversine k-distance curves (N = 153,439)
+│   ├── fig_clust_dbscan_map.png               # Geographic map of the Haversine DBSCAN clusters
+│   ├── fig_clust_dbscan_sizes_and_sensitivity.png # DBSCAN cluster sizes, noise ratio and eps sensitivity
 │   ├── fig_ens_adaboost_tuning.png            # Assignment #3 Part 3: AdaBoost validation tuning
 │   ├── fig_ens_boosting_curve.png             # Train/validation boosting curves
 │   ├── fig_ens_rf_trees_curve.png             # Random Forest: validation macro F1 vs. number of trees
@@ -83,6 +87,7 @@ The project follows the course assignments as one reproducible pipeline on the s
 │   ├── 02_classification_analysis.ipynb          # Assignment #2: Multi-class seismic severity classification
 │   ├── 03_regression_analysis.ipynb              # Assignment #2: Magnitude and depth regression
 │   ├── 04_association_mining.ipynb               # Assignment #3: Apriori association rule mining
+│   ├── 05_kmeans_clustering.ipynb                # Assignment #3: K-Means clustering and comparison of the three clustering methods
 │   ├── 06_hierarchical_dbscan_clustering.ipynb   # Assignment #3: Hierarchical & Haversine DBSCAN clustering
 │   ├── 07_ensemble_learning.ipynb                # Assignment #3 Part 3: AdaBoost vs. Random Forest
 │   └── 08_interpretable_ai.ipynb                 # Assignment #3 Part 4: PDP/ICE/ALE and Random Forest importance
@@ -90,7 +95,10 @@ The project follows the course assignments as one reproducible pipeline on the s
 │   ├── cls_*.csv                              # Classification (02): metrics, tuning, class balance, ablation, CIs
 │   ├── reg_*.csv                              # Regression (03): test summary, data facts, ablation, bootstrap, timing
 │   ├── assoc_*.csv                            # Association mining (04): rule tables and single-item lift
-│   ├── clust_*.csv                            # Clustering (06): hierarchical metrics/profiles & DBSCAN summary
+│   ├── clust_kmeans_*.csv                     # Clustering (05): k selection, cluster profiles, zone tables, comparison with hierarchical and DBSCAN
+│   ├── clust_hier_*.csv, clust_dbscan_*.csv   # Clustering (06): hierarchical metrics/profiles, DBSCAN cluster summary and sensitivity
+│   ├── clust_method_comparison.csv            # Clustering (05): side-by-side comparison of the three methods
+│   ├── clust_kmeans_summary.json              # Headline numbers of notebook 05
 │   ├── clust_hier_dbscan_summary.json         # Headline numbers of notebook 06
 │   ├── ens_*.csv                              # Ensemble learning (07): grids, test metrics, timing, experiments
 │   ├── xai_*.csv                              # Interpretable AI (08): permutation importance, PDP/ALE values, RF importance
@@ -145,16 +153,21 @@ The statistical and descriptive inspection (`notebooks/01_dataset_analysis.ipynb
 - **Frequent Itemsets:** **Apriori** (`mlxtend`) with `min_support = 0.01`, plus a targeted run with `min_support = 0.002` for the rare `Light+` class.
 - **Rule Evaluation:** Rules with lift > 1 are described by **support, confidence, lift, leverage and conviction**, redundant rules are pruned, and the rules with a magnitude-class consequent are analysed, including how much of them is explained by catalogue metadata (`fig_assoc_*`, `results/assoc_*`).
 
-### 3.7. Hierarchical & Haversine DBSCAN Clustering (`notebooks/06_hierarchical_dbscan_clustering.ipynb`)
-- **Hierarchical Agglomerative Clustering:** Because an exact pairwise distance matrix over all $153,439$ records would require $87.71\text{ GB}$ (condensed) / $175.41\text{ GB}$ (dense), a stratified random sample of **$n = 4,000$ events** across severity tiers (`Micro`, `Minor`, `Light+`) is standardized across `latitude`, `longitude`, `depth`, `magnitude`, and `rms`. **Single** and **Complete** linkage are compared via separate dendrograms (`fig_clust_hier_dendrogram_single`, `fig_clust_hier_dendrogram_complete`), cophenetic correlation, Silhouette/Davies–Bouldin/Calinski–Harabasz indices across $k = 2..8$, and 2D PCA projections (`fig_clust_hier_pca_and_metrics`).
-- **Spatial Haversine DBSCAN:** Executed across the **full catalog ($N = 153,439$)** on radian `(latitude, longitude)` coordinates using a spherical `BallTree` with `metric='haversine'` ($\varepsilon_{\text{rad}} = \text{eps}_{\text{km}} / 6371.0$). Selecting `eps = 12.0 km` and `min_samples = 100` from the $k$-distance elbow (`fig_clust_dbscan_kdistance`) right before the $15\text{ km}$ percolation transition yields **$70$ seismic clusters** and **$22.59\%$ noise**, mapped geographically across Anatolia (`fig_clust_dbscan_map`, `fig_clust_dbscan_sizes_and_sensitivity`, `results/clust_*`).
+### 3.7. K-Means Clustering (`notebooks/05_kmeans_clustering.ipynb`)
+- **Partitioning:** K-Means on standardised `latitude`, `longitude`, `depth` and `magnitude` of all $153,439$ events; $k = 5$ is chosen with the elbow, the sampled silhouette coefficient and the Davies–Bouldin index (`fig_clust_kmeans_k_selection`).
+- **Clusters:** Size and centroid (original units) of every cluster, maps and the magnitude–depth plane (`fig_clust_kmeans_map`, `fig_clust_kmeans_depth_magnitude`), and a comparison with the tectonic zones of notebook 04, including $k = 6$ and location-only K-Means (`fig_clust_kmeans_location_only`).
+- **Comparison:** K-Means vs. single and complete linkage on the same stratified $n = 4,000$ sample (internal indices), and vs. Haversine DBSCAN on the full catalogue (ARI, NMI), summarised in `results/clust_method_comparison.csv`.
 
-### 3.8. Ensemble Learning (`notebooks/07_ensemble_learning.ipynb`)
+### 3.8. Hierarchical & Haversine DBSCAN Clustering (`notebooks/06_hierarchical_dbscan_clustering.ipynb`)
+- **Hierarchical Agglomerative Clustering:** Because an exact pairwise distance matrix over all $153,439$ records would require $87.71\text{ GB}$ (condensed) / $175.41\text{ GB}$ (dense), a stratified random sample of **$n = 4,000$ events** across severity tiers (`Micro`, `Minor`, `Light+`) is standardized across `latitude`, `longitude`, `depth`, `magnitude`, and `rms`. **Single** and **Complete** linkage are compared via separate dendrograms (`fig_clust_hier_dendrogram_single`, `fig_clust_hier_dendrogram_complete`), cophenetic correlation, Silhouette/Davies–Bouldin/Calinski–Harabasz indices across $k = 2..8$, and 2D PCA projections (`fig_clust_hier_pca_and_metrics`).
+- **Spatial Haversine DBSCAN:** Executed across the **full catalog ($N = 153,439$)** on radian `(latitude, longitude)` coordinates using a spherical `BallTree` with `metric='haversine'` ($\varepsilon_{\text{rad}} = \text{eps}_{\text{km}} / 6371.0$). Selecting `eps = 12.0 km` and `min_samples = 100` from the $k$-distance curve (`fig_clust_dbscan_kdistance`) together with a sensitivity sweep (at $15$ km the western clusters merge) yields **$70$ seismic clusters** and **$22.59\%$ noise**, mapped geographically across Anatolia (`fig_clust_dbscan_map`, `fig_clust_dbscan_sizes_and_sensitivity`, `results/clust_*`).
+
+### 3.9. Ensemble Learning (`notebooks/07_ensemble_learning.ipynb`)
 - **Setup:** Re-uses the Assignment #2 classification split (60/20/20, 19 leakage-free features) with assertions that reproduce the Assignment #2 numbers; the Decision Tree is the common base learner.
 - **Ensembles:** **AdaBoost (SAMME)** and **Random Forest**, both tuned on the validation set with macro F1 (`staged_predict` for the number of boosting rounds, out-of-bag score for the forest).
 - **Evaluation:** Test-set comparison against the single Decision Tree and a majority-class baseline (per-class metrics, ROC-AUC, Light+ PR-AUC, training cost), paired bootstrap confidence intervals, cost-sensitive variants, an error analysis near the magnitude class boundaries and a bias–variance view (`fig_ens_*`, `results/ens_*`).
 
-### 3.9. Interpretable AI (`notebooks/08_interpretable_ai.ipynb`)
+### 3.10. Interpretable AI (`notebooks/08_interpretable_ai.ipynb`)
 - **Feature effects:** Partial dependence with centred ICE curves, categorical PDP of the magnitude type, 2D latitude × longitude PDP and first-order ALE for the Assignment #2 magnitude and depth regression models.
 - **Feature importance:** MDI (Gini) importance, permutation importance and grouped permutation importance of the Part 3 Random Forest (`fig_xai_*`, `results/xai_*`).
 - **Summary:** Headline numbers of both notebooks are exported to `results/ens_xai_summary.json`.
@@ -202,11 +215,13 @@ The analysis and preprocessing stages can be reproduced sequentially:
    Execute `notebooks/03_regression_analysis.ipynb` to train and evaluate the regression models and export `fig18`–`fig22`, `fig27` and `results/reg_*`.
 5. **Association Rule Mining:**
    Execute `notebooks/04_association_mining.ipynb` to mine the association rules and export `fig_assoc_*` and `results/assoc_*`.
-6. **Hierarchical & Haversine DBSCAN Clustering:**
-   Execute `notebooks/06_hierarchical_dbscan_clustering.ipynb` to run stratified hierarchical clustering and full-catalog Haversine DBSCAN and export `fig_clust_*` and `results/clust_*`.
-7. **Ensemble Learning:**
+6. **K-Means Clustering:**
+   Execute `notebooks/05_kmeans_clustering.ipynb` to run K-Means and the cross-method comparison and export `fig_clust_kmeans_*`, `results/clust_kmeans_*` and `results/clust_method_comparison.csv`.
+7. **Hierarchical & Haversine DBSCAN Clustering:**
+   Execute `notebooks/06_hierarchical_dbscan_clustering.ipynb` to run stratified hierarchical clustering and full-catalog Haversine DBSCAN and export `fig_clust_hier_*`, `fig_clust_dbscan_*`, `results/clust_hier_*` and `results/clust_dbscan_*`.
+8. **Ensemble Learning:**
    Execute `notebooks/07_ensemble_learning.ipynb` (about 10 minutes on a laptop CPU) to tune and compare AdaBoost and Random Forest and export `fig_ens_*` and `results/ens_*`.
-8. **Interpretable AI:**
-   Execute `notebooks/08_interpretable_ai.ipynb` after step 7 (it reads the selected Random Forest parameters from `results/ens_xai_summary.json`) to export `fig_xai_*` and `results/xai_*`.
+9. **Interpretable AI:**
+   Execute `notebooks/08_interpretable_ai.ipynb` after step 8 (it reads the selected Random Forest parameters from `results/ens_xai_summary.json`) to export `fig_xai_*` and `results/xai_*`.
 
 Any notebook can also be run headless from the repository root: `jupyter nbconvert --to notebook --execute --inplace notebooks/<name>.ipynb`.
