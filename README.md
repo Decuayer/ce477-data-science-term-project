@@ -103,6 +103,11 @@ The project follows the course assignments as one reproducible pipeline on the s
 │   ├── ens_*.csv                              # Ensemble learning (07): grids, test metrics, timing, experiments
 │   ├── xai_*.csv                              # Interpretable AI (08): permutation importance, PDP/ALE values, RF importance
 │   └── ens_xai_summary.json                   # Headline numbers of notebooks 07 and 08
+├── report/assignment3/                        # IEEE LaTeX report of Assignment #3
+│   ├── main.tex, sections/, refs.bib          # Report sources
+│   ├── scripts/build_tables.py                # Writes generated/numbers.tex and generated/tab_*.tex from results/
+│   ├── scripts/make_report_figures.py         # Re-draws the 04/05/06 figures at print size (figures/*.pdf)
+│   └── build.sh, Makefile, latexmkrc          # Build: tables, then latexmk
 ├── run_classification.py                      # Standalone classification training & evaluation script
 ├── run_regression.py                          # Standalone regression training & evaluation script
 ├── requirements.txt                           # Pinned Python package dependencies
@@ -225,3 +230,16 @@ The analysis and preprocessing stages can be reproduced sequentially:
    Execute `notebooks/08_interpretable_ai.ipynb` after step 8 (it reads the selected Random Forest parameters from `results/ens_xai_summary.json`) to export `fig_xai_*` and `results/xai_*`.
 
 Any notebook can also be run headless from the repository root: `jupyter nbconvert --to notebook --execute --inplace notebooks/<name>.ipynb`.
+
+### Building the Assignment #3 report
+
+The report in `report/assignment3/` takes every number from `results/` (no number is typed by hand) and needs the
+project venv and a TeX Live installation with `latexmk`:
+
+```bash
+cd report/assignment3
+./build.sh              # python scripts/build_tables.py && latexmk -pdf main.tex
+./build.sh --figures    # additionally re-draws figures/*.pdf (asserts that the recomputed numbers match results/)
+```
+
+`main.pdf` is not committed; the submitted copy is `CE477_Group9_Assignment3.pdf`.
