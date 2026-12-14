@@ -1,0 +1,209 @@
+\section{Additional Association Results}\label{app:assoc}
+
+Fig.~\ref{fig:app-supconf} shows all non-redundant rules of run~A in the support--confidence plane, and
+Fig.~\ref{fig:app-ablation} compares the \lightplus{} rules of runs B and C. Table~\ref{tab:app-items} gives the
+conditional class shares for every depth, zone, season and time-of-day item.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{assoc_support_confidence}
+\caption{Non-redundant rules of run~A (\code{min\_support} $= 0.01$, lift $> 1$) in the support--confidence plane,
+coloured by consequent class; marker size is the antecedent length.}\label{fig:app-supconf}
+\end{figure}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics{assoc_type_ablation}
+\caption{Rules $X \Rightarrow \lightplus$ with (run~B) and without (run~C) the magnitude-type attribute: lift and
+confidence of the non-redundant rules.}\label{fig:app-ablation}
+\end{figure*}
+
+\begin{table}[!ht]
+\centering
+\caption{Support of Each Depth, Zone, Season and Time-of-Day Item, Conditional Class Shares $P(\text{class} \mid
+\text{item})$ and Lift for \lightplus}\label{tab:app-items}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_assoc_items}
+\end{table}
+
+\section{Additional Clustering Results}\label{app:clust}
+
+Table~\ref{tab:app-ksel} lists the K-Means selection criteria and Fig.~\ref{fig:app-kmeans} the depth--magnitude view
+and the location-only model. Fig.~\ref{fig:app-hier} shows the hierarchical metrics for $k = 2, \dots, 8$ and
+Table~\ref{tab:app-sweep} the DBSCAN sensitivity sweep.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{kmeans_k_selection}
+\caption{Choice of $k$ for K-Means on all events: (a) inertia (elbow), (b) mean silhouette over three samples of
+10{,}000 events and Davies--Bouldin index. The dotted line marks the selected $k = \KmK$.}\label{fig:kselect}
+\end{figure}
+
+\begin{table}[!ht]
+\centering
+\caption{K-Means Selection Criteria for $k = 2, \dots, 12$: Inertia, Inertia Drop from $k-1$, Mean and Standard
+Deviation of the Silhouette over Three Samples of 10{,}000 Events, Davies--Bouldin Index; Selected $k$ in Bold}\label{tab:app-ksel}
+\footnotesize
+\input{generated/tab_kmeans_ksel}
+\end{table}
+
+\begin{figure*}[!ht]
+\centering
+\subfloat[]{\includegraphics{kmeans_depth_magnitude}}\hfil
+\subfloat[]{\includegraphics{kmeans_location_only}}
+\caption{K-Means, additional views. (a) Depth against magnitude coloured by the $k = \KmK$ clusters; (b) K-Means with
+latitude and longitude only ($k = \KmK$), which still cuts the NAFZ into \LocNafzN{} clusters.}\label{fig:app-kmeans}
+\end{figure*}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{hier_metrics_by_k}
+\caption{Silhouette and size of the largest cluster for single and complete linkage on the stratified sample,
+$k = 2, \dots, 8$. The dotted line marks the selected $k = 3$.}\label{fig:app-hier}
+\end{figure}
+
+\begin{table}[!ht]
+\centering
+\caption{DBSCAN Sensitivity Sweep (Haversine, All Events): Clusters, Noise, Largest and Five Largest Clusters (\% of
+Events) and Sampled Haversine Silhouette; $m$: \code{min\_samples}}\label{tab:app-sweep}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_dbscan_sweep}
+\end{table}
+
+\section{Additional Ensemble Results}\label{app:ens}
+
+Table~\ref{tab:app-ada} gives the best AdaBoost configuration per base-tree depth and Table~\ref{tab:app-rf} the best
+Random Forest configurations. Fig.~\ref{fig:app-boost} shows the training and validation curves of the selected AdaBoost
+model and of boosted stumps, Table~\ref{tab:app-balance} the class-weighting experiment, Table~\ref{tab:app-boundary} and
+Fig.~\ref{fig:app-boundary} the error by distance to the class boundary, and Fig.~\ref{fig:app-metrics} all test
+metrics.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{fig_ens_rf_trees_curve}
+\caption{Validation macro F1 of the selected Random Forest against the number of trees (log scale), computed from
+prefixes of the 300-tree forest, compared with the single decision tree and the selected AdaBoost model.}\label{fig:rftrees}
+\end{figure}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_ens_confusion_matrices}
+\caption{Row-normalised confusion matrices on the test set for the decision tree, AdaBoost and the Random Forest
+(percentage of the true class; counts in brackets).}\label{fig:cm}
+\end{figure*}
+
+\begin{table}[!ht]
+\centering
+\caption{Probability Diagnostics on the Test Set: Multi-Class Brier Score, Log Loss (LL), Median of the Highest Class
+Probability ($\tilde{p}_{\max}$) and One-vs-Rest ROC-AUC per Class. Best Value per Column in Bold}\label{tab:proba}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_proba}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{AdaBoost: Best Validation Result for Each Base-Tree Depth (Learning Rate $\eta$, Number of Rounds, Validation
+Macro F1 and Accuracy, Training Macro F1 at the Selected Round, Fitting Time for 400 Rounds)}\label{tab:app-ada}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_ada_grid}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Random Forest: the Six Best of \RFNConfigs{} Configurations (300 Trees) by Validation Macro F1, with Validation
+Accuracy, \lightplus{} Recall and Out-of-Bag Accuracy}\label{tab:app-rf}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_rf_grid}
+\end{table}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_ens_boosting_curve}
+\caption{Training (dashed) and validation (solid) macro F1 (a) and error rate (b) of the selected AdaBoost model
+(depth \AdaDepth{}, $\eta = \AdaLR$, red) and of boosted stumps (depth 1, $\eta = \AdaLR$, dark blue) over 400
+rounds; the dotted line marks the selected \AdaRounds{} rounds.}\label{fig:app-boost}
+\end{figure*}
+
+\begin{table*}[!ht]
+\centering
+\caption{Class Weighting: Default against Balanced Weights on the Validation and Test Sets (Accuracy, Macro F1,
+\lightplus{} Precision and Recall, Number of Predicted \lightplus{} Events)}\label{tab:app-balance}
+\footnotesize
+\input{generated/tab_class_balance}
+\end{table*}
+
+\begin{table}[!ht]
+\centering
+\caption{Test Error Rate by Distance of the True Magnitude to the Nearest Class Boundary (Steps of 0.1; Bin 0.0:
+Magnitudes 2.9, 3.0, 3.9 and 4.0)}\label{tab:app-boundary}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_boundary}
+\end{table}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_ens_boundary_error}
+\caption{Test error rate by distance to the nearest class boundary for the three models, and the share of AdaBoost's
+final sample weight in each distance bin compared with the share of training samples.}\label{fig:app-boundary}
+\end{figure*}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_ens_metrics_comparison}
+\caption{Test metrics of the baseline, the decision tree, AdaBoost and the Random Forest.}\label{fig:app-metrics}
+\end{figure*}
+
+\section{Additional Interpretability Results}\label{app:xai}
+
+Fig.~\ref{fig:app-pdpdepth} shows the PDP and ICE curves of the depth regressor, Fig.~\ref{fig:app-type} the
+categorical PDP of the magnitude type and Fig.~\ref{fig:app-ale} the comparison of PDP and ALE.
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_xai_pdp_2d_location}
+\caption{Two-dimensional partial dependence on epicentre location for the magnitude (left) and depth (right) regressors,
+centred on the grid mean; dots are the \XaiSub{} test epicentres. Values far from the dots are extrapolations.}\label{fig:pdp2d}
+\end{figure*}
+
+\begin{table}[!ht]
+\centering
+\caption{Random Forest: the Eight Most Important Features by Permutation Importance (Drop in Validation Macro F1) with
+Their MDI Rank and Value}\label{tab:rfimp}
+\footnotesize
+\input{generated/tab_rf_importance}
+\end{table}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_xai_rf_importance}
+\caption{Random Forest feature importance. (a) MDI on the training data, error bars: standard deviation across trees;
+(b) permutation importance on the validation set, error bars: standard deviation over 10 repeats. Both panels are
+ordered by permutation importance.}\label{fig:rfimp}
+\end{figure*}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_xai_pdp_ice_depth}
+\caption{Partial dependence and centred ICE curves of the depth regressor of Assignment~\#2 for its five most important
+continuous features (\XaiSub{} test events).}\label{fig:app-pdpdepth}
+\end{figure*}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_xai_pdp_type_effects}
+\caption{Categorical partial dependence of the magnitude type: shift of the mean prediction when every event is assigned
+one type, relative to the prediction with the observed mix of types, for the magnitude and depth regressors.}\label{fig:app-type}
+\end{figure*}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_xai_ale_vs_pdp}
+\caption{Accumulated local effects (ALE) against partial dependence evaluated at the same bin edges, for the magnitude
+and depth regressors.}\label{fig:app-ale}
+\end{figure*}

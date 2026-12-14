@@ -1,0 +1,106 @@
+\section{Ensemble Learning}\label{sec:ens}
+
+\subsection{Setup}
+
+We used the classification task of Assignment~\#2 unchanged: the \NFeat{} features (location, depth, \code{rms}, year,
+cyclic month and hour, the one-hot magnitude type, province encodings, $\log$ depth, $\log$ \code{rms} and a
+latitude--longitude interaction), and the stratified 60/20/20 split into \NTrain{} training, \NVal{} validation and
+\NTest{} test events (\NTestLight{} \lightplus{} events in the test set). The selection criterion was the validation macro
+F1 score, which weights the rare \lightplus{} class equally; the test set was used once for the final models. The
+reference models are the majority-class baseline and the tuned decision tree (CART~\cite{breiman1984}) of
+Assignment~\#2 (maximum depth \DTDepth{}, minimum leaf size \DTLeaf{}), which our pipeline reproduces exactly.
+
+\paragraph*{AdaBoost} We used AdaBoost~\cite{freund1997} in its multi-class SAMME form~\cite{zhu2009} with decision
+trees as base learners and tuned the tree depth (1 to 12) and the learning rate $\eta \in \{0.1, 0.5, 1.0\}$, \AdaNConfigs{}
+configurations with up to 400 rounds each; the number of rounds was chosen on the staged validation scores
+(Fig.~\ref{fig:ada}). Stumps reach only \AdaStumpBest{}: the classes depend on interactions of location, depth and
+magnitude type that a single split cannot express, so each round must contribute a non-trivial tree. The selected model
+uses depth \AdaDepth{}, $\eta = \AdaLR$ and \AdaRounds{} rounds (validation macro F1 \AdaValMacroF{}); depth \AdaDepth{} is
+an interior optimum of the grid, since deeper trees fit the training data more closely without a better validation
+score (Table~\ref{tab:app-ada} in the Appendix). Continuing to 400 rounds raises the training macro F1 from
+\AdaTrainAtSel{} to \AdaTrainFourHundred{} while the validation score falls to \AdaValFourHundred{}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth,trim=0 0 0 32bp,clip]{fig_ens_adaboost_tuning}
+\caption{AdaBoost tuning on the validation set. (a) Best validation macro F1 for each base-tree depth and learning rate
+$\eta$, with the best number of rounds in brackets; (b) staged validation macro F1 against the number of rounds for
+$\eta = 0.5$. The dashed line is the single decision tree of Assignment~\#2 and the dotted line the selected number of
+rounds.}\label{fig:ada}
+\end{figure*}
+
+\paragraph*{Random Forest} We trained forests~\cite{breiman2001} of 300 trees on bootstrap samples and tuned the
+maximum depth (12, 16, 24, unlimited), the minimum leaf size (1, 5, 15) and the share of features per split
+($\sqrt{p}$ or 0.5), \RFNConfigs{} configurations. The selected forest (depth \RFDepth{}, leaf \RFLeaf{}, feature share
+\RFMaxFeat{}) reached a validation macro F1 of \RFValMacroF{} and an out-of-bag accuracy of \RFOOB{}; unlimited depth
+gives practically the same score (\RFUnlimitedVal{}). Its trees nearly memorise the training set (training accuracy
+\RFTrainAcc{}), yet averaging removes most of this variance: a single tree reaches \RFOneTree{}, 25 trees
+\RFTwentyFive{}, and beyond that the score stays between \RFCurveMin{} and \RFCurveMax{} (Fig.~\ref{fig:rftrees} in the Appendix).
+
+\subsection{Results on the Test Set}
+
+Table~\ref{tab:ens-test} gives the test results. Both ensembles improve on the decision tree. The Random Forest has the
+highest accuracy (\RFAcc{}), macro F1 (\RFMacroF{}), ROC-AUC (\RFAUC{}) and \lightplus{} PR-AUC (\RFPRAUC{}); AdaBoost has
+the highest \lightplus{} recall (\AdaLightRec{}) and macro recall. The confusion matrices (Fig.~\ref{fig:cm} in the Appendix) show that all three models confuse
+mainly adjacent classes: most missed \lightplus{} events are predicted as Minor, and Minor events are more often
+predicted as Micro than recognised.
+
+\begin{table*}[!t]
+\centering
+\caption{Test Results ($n = \NTest$). Weighted Recall Equals Accuracy and Is Omitted. Subscripts: $w$ = Weighted, $m$ = Macro Average, L+ = \lightplus{} Class; AUC: Macro
+One-vs-Rest ROC-AUC; $t_1$, $t_{\mathrm{all}}$: Training Time on One Core and on All Cores (Only the Random Forest Is
+Parallel). Best Value per Column in Bold}\label{tab:ens-test}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\input{generated/tab_ens_test}
+\end{table*}
+
+To decide which differences exceed the sampling variability of the test set, we drew 1{,}000 paired bootstrap
+resamples~\cite{efron1993} of the test set and evaluated every model on the same resamples (Table~\ref{tab:boot}). Both
+ensembles beat the decision tree in macro F1 (AdaBoost \BsMacroAD{} [\BsMacroADLo{}, \BsMacroADHi{}], Random Forest
+\BsMacroRD{} [\BsMacroRDLo{}, \BsMacroRDHi{}]). Between the ensembles, the difference in macro F1 (\BsMacroAR{},
+95\% CI [\BsMacroARLo{}, \BsMacroARHi{}]) is not significant. The Random Forest is more accurate (AdaBoost minus Random
+Forest \BsAccAR{} [\BsAccARLo{}, \BsAccARHi{}]), whereas AdaBoost recalls more \lightplus{} events (\BsLightAR{}
+[\BsLightARLo{}, \BsLightARHi{}]) at lower precision (\AdaLightPrec{} against \RFLightPrec{}), so the \lightplus{} F1
+difference is not significant.
+
+\begin{table}[!t]
+\centering
+\caption{Paired Bootstrap Differences on the Test Set (1{,}000 Resamples) with 95\% Confidence Intervals; $^{*}$: the
+Interval Excludes 0}\label{tab:boot}
+\footnotesize
+\input{generated/tab_bootstrap}
+\end{table}
+
+\subsection{Why the Ensembles Differ}
+
+\paragraph*{Probability quality} AdaBoost has a higher macro F1 than the decision tree but a lower ROC-AUC
+(\AdaAUC{} against \DTAUC{}). Table~\ref{tab:proba} in the Appendix explains this: the SAMME scores are compressed (median highest class
+probability \AdaPmaxMed{}, against \RFPmaxMed{} for the forest), which yields the worst Brier score~\cite{brier1950}
+(\AdaBrier{}) and a poor ranking of Minor against the rest (AUC \AdaAUCMinor{} against \DTAUCMinor{}). The arg-max
+decisions remain good, and for \lightplus{} the ranking matches that of the forest (\AdaAUCLight{}). AdaBoost scores
+should therefore not be used as probabilities without calibration.
+
+\paragraph*{Bias, variance and label noise} The class boundaries ($M = 3.0$ and $4.0$) cut through a magnitude reported
+in steps of 0.1, so labels next to a boundary are partly noise. The test error rate of all three models is about
+\BoundaryErrZero{} for magnitudes adjacent to a boundary (\BoundaryZeroShare{} of the test set) and falls with distance;
+the gap between AdaBoost and the Random Forest grows from \BoundaryGapZero{} next to the boundary to \BoundaryGapFar{} at
+three or more steps away, which accounts for \BoundaryFarContribPct{} of the accuracy difference
+(Table~\ref{tab:app-boundary}). Replaying the SAMME weight updates shows that AdaBoost places
+\WeightShareZero{} of its final sample weight on boundary-adjacent events, which make up only \SampleShareZero{} of
+the training set (ratio \WeightRatioZero{}). Boosting reduces bias by concentrating on hard examples, but here many hard
+examples are noisy labels; bagging with deep trees keeps the bias low and reduces variance by averaging, which matches
+its larger train--validation gap (\RFGap{} against \AdaGap{}) together with the better test accuracy.
+
+\paragraph*{Class imbalance} Re-weighting the classes raises the \lightplus{} recall of AdaBoost to \AdaBalLightRec{},
+but its precision falls to \AdaBalLightPrec{} and the macro F1 to \AdaBalMacroF{}; the forest with balanced bootstrap
+weights barely changes (\lightplus{} recall \RFBalLightRec{}). We kept the unweighted models
+(Table~\ref{tab:app-balance}).
+
+\paragraph*{Cost} AdaBoost trains in \AdaTrainOne{}~s on one core and the forest in \RFTrainOne{}~s; the forest
+parallelises (\RFTrainAll{}~s on all cores, \RFSpeedup{} times faster), but it stores \RFLeaves{} leaves against
+\AdaLeaves{} for AdaBoost, which matters for memory and prediction time.
+
+Overall, the Random Forest is the better general-purpose model (accuracy, ranking, probabilities), and AdaBoost is
+preferable only if \lightplus{} recall is the priority. Neither changes the conclusion of Assignment~\#2: the rare
+large events remain hard to detect, with a \lightplus{} recall of at most \AdaLightRec{}.

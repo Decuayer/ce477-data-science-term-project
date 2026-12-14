@@ -1,0 +1,20 @@
+\begin{abstract}
+We extend our analysis of the Turkish earthquake catalogue of the Disaster and Emergency Management Authority (AFAD;
+\NEvents{} events, \FirstYear--\LastYear) with association rule mining, clustering, ensemble learning and
+interpretable machine learning. Apriori rules for the rare \lightplus{} class ($M \geq 4.0$) are dominated by the
+magnitude type reported by the agency: the strongest rule reaches a lift of \BestLowLift{}, whereas the best rule without
+this attribute, deep events on the Hellenic--Cyprus arc, reaches \BestNoTypeLift{}. K-Means ($k = \KmK$) separates a
+large-magnitude cluster and a deep cluster from three shallow regional groups; hierarchical clustering of a stratified
+sample isolates outliers rather than regions, and Haversine DBSCAN recovers \DbClusters{} aftershock and swarm zones
+with \DbNoisePct{} noise. For the three-class magnitude classification of Assignment~\#2, AdaBoost and a Random Forest
+raise the macro F1 score of a single decision tree from \DTMacroF{} to \AdaMacroF{} and \RFMacroF{}; the paired
+bootstrap 95\% confidence interval of their difference includes zero, while AdaBoost recalls more \lightplus{} events
+(\BsLightAR{} [\BsLightARLo{}, \BsLightARHi{}]). Permutation importance, partial dependence and accumulated local effects
+show that the strongest model effects (year, magnitude type, offshore location) are catalogue artefacts, whereas the
+coupling of depth and magnitude and the deep events of the Hellenic arc are physically plausible.
+\end{abstract}
+
+\begin{IEEEkeywords}
+earthquake catalogue, association rules, clustering, DBSCAN, AdaBoost, random forest, partial dependence,
+explainable AI
+\end{IEEEkeywords}

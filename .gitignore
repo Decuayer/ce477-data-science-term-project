@@ -13,3 +13,14 @@ __pycache__/
 .ipynb_checkpoints/
 *.nbconvert.ipynb
 .claude
+# LaTeX build artefacts (report/)
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+report/**/*.pdf
+!report/**/figures/*.pdf

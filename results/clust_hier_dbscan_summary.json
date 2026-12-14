@@ -16,7 +16,7 @@
     "selected_k": 3,
     "pca_var_explained": [
       0.27501834746594767,
-      0.21192538097272867
+      0.21192538097272873
     ],
     "metrics_at_selected_k": {
       "Single": {

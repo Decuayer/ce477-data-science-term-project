@@ -1,0 +1,60 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\sisetup{group-separator={,}, group-minimum-digits=4, detect-all}
+\graphicspath{{figures/}{../../figures/}}
+
+% All numbers in the text come from generated/numbers.tex (scripts/build_tables.py).
+\input{generated/numbers}
+
+% Consistent terms
+\newcommand{\lightplus}{\text{Light+}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{Earthquakes and Aftershocks in Turkey: Physical Laws vs.\ Machine Learning\\[0.3em]
+\large CE~477 Data Science Assignment~\#3: Association Mining, Clustering, Ensemble Learning and Interpretable AI}
+
+\author{%
+\IEEEauthorblockN{Demir Cücü, Ali Emre Açıkkol, Görke Göynügür}
+\IEEEauthorblockA{\textit{Dept.\ of Computer Engineering}\\
+\textit{Izmir University of Economics}\\
+Izmir, Turkey}
+\and
+\IEEEauthorblockN{Efe Kaan Çağlayan}
+\IEEEauthorblockA{\textit{Dept.\ of Software Engineering}\\
+\textit{Izmir University of Economics}\\
+Izmir, Turkey}}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/association}
+\input{sections/clustering}
+\input{sections/ensemble}
+\input{sections/xai}
+\input{sections/conclusion}
+\input{sections/backmatter}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendices
+\input{sections/appendix}
+
+\end{document}
