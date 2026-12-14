@@ -1,0 +1,103 @@
+\section{Association Rule Mining}\label{sec:assoc}
+
+\subsection{Transactions and Method}
+
+Each event is one transaction with exactly one item from each of six attributes, \NItems{} items in total. The
+\emph{magnitude class} reuses the three classes of Assignment~\#2. The \emph{depth range} has the bins $<$5, 5--10,
+10--20 and $\geq$20~km and a separate item for the fixed depth of exactly 7.00~km that AFAD assigns when the depth
+cannot be resolved (\SupFixedDepth{} of the events). The \emph{zone} is an approximate tectonic region derived from the
+distance to simplified NAFZ and EAFZ traces and from coordinate boxes (Fig.~\ref{fig:zones}). The \emph{magnitude type}
+uses the five groups of the one-hot features of Assignment~\#2 (ML, Md, Ml, Mw and MW/other, where the last group is
+almost entirely the upper-case MW label). The \emph{season} and the \emph{time of day} (four six-hour blocks) come from
+the event timestamp.
+
+\begin{figure}[!t]
+\centering
+\includegraphics{assoc_zones}
+\caption{Approximate tectonic zone assigned to each event for the item \code{Zone}, with the simplified NAFZ and EAFZ
+traces used for the assignment. The legend gives the number of events per zone.}\label{fig:zones}
+\end{figure}
+
+We mined frequent itemsets with Apriori~\cite{agrawal1994} in mlxtend~\cite{raschka2018} and generated rules
+$X \Rightarrow Y$ with a lift above 1. Besides support and confidence, we report lift (confidence divided by the support
+of $Y$), leverage~\cite{piatetsky1991} (observed minus expected joint support) and conviction~\cite{brin1997}
+($[1 - \mathrm{supp}(Y)] / [1 - \mathrm{conf}]$), which grows as the rule has fewer counter-examples. With
+\NEvents{} transactions even weak associations are frequent, so we kept only rules with a single consequent and removed
+a rule as redundant when a rule with the same consequent and a strictly smaller antecedent reached at least its
+confidence minus 0.01. We ran Apriori three times: (A) the main run with \code{min\_support} $= 0.01$; (B) a targeted run
+for rules $X \Rightarrow \lightplus$ with \code{min\_support} $= 0.002$ and at most four items, because the support of
+\lightplus{} itself (\SupLight{}) leaves almost no frequent itemsets at 0.01; and (C) run~B without the magnitude-type
+attribute.
+
+\subsection{Results}
+
+Table~\ref{tab:assoc-summary} summarises the runs. Run~A yields \NMagRules{} non-redundant rules with a magnitude
+consequent, \NMagRulesMicro{} for Micro and only \NMagRulesLight{} for \lightplus. Table~\ref{tab:assoc-rules} lists the
+key rules with all five metrics, and Fig.~\ref{fig:lift} shows the lift of every single item for each class.
+
+\begin{table}[!t]
+\centering
+\caption{Apriori Runs on the AFAD Catalogue (Run A: \code{min\_support} $= 0.01$; Run B: $0.002$, at Most Four
+Items; Run C: Run B Without the Magnitude Type)}\label{tab:assoc-summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{generated/tab_assoc_summary}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{Key Non-Redundant Rules $X \Rightarrow Y$ with Five Interestingness Measures. Run A: \code{min\_support}
+$= 0.01$; Run B: targeted \lightplus{} run, \code{min\_support} $= 0.002$; Run C: Run B without the magnitude type.
+Items Are Shown Without Attribute Names. Groups: Magnitude-Type Rules, Fixed-Depth Rules, Best Rules Without the Type,
+Depth and Season Rules}\label{tab:assoc-rules}
+\footnotesize
+\input{generated/tab_assoc_rules}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics{assoc_lift_heatmap}
+\caption{Lift of every single-item rule $\{\text{item}\} \Rightarrow \text{class}$. Colour is $\log_2$ of the lift
+(red: more frequent than independence; blue: less frequent); cell labels give the lift.}\label{fig:lift}
+\end{figure}
+
+\paragraph*{Magnitude type (catalogue artefact)} The \lightplus{} rules are dominated by the magnitude type. In run~B,
+\ShareTypeLow{} of the rules and all \TopTenTypeLow{} rules with the highest lift contain a \code{Type} item. The
+strongest rule, \{MW/other, Aegean Graben\} $\Rightarrow$ \lightplus, has a lift of \BestLowLift{} and a confidence of
+\BestLowConf{}; $P(\lightplus \mid \text{MW/other}) = \PLightGivenMWother{}$ and $P(\lightplus \mid \text{Mw}) =
+\PLightGivenMw{}$, against \PLightGivenMd{} for Md and \PLightGivenML{} for ML (Fig.~\ref{fig:lift}). AFAD determines the moment magnitude
+mainly for larger events, and the scales were used in different periods (Md \YearsMd{}, Ml \YearsMl{}, ML from
+\YearML{}, MW/other from \YearMWother{}). The type therefore encodes the size of the event and the period, not a
+property of the source. This matches the Assignment~\#2 ablation (\lightplus{} recall \AtwoLightRecallAll{}
+$\rightarrow$ \AtwoLightRecallNoType{} without the type).
+
+\paragraph*{Fixed depth (catalogue artefact)} The most reliable Micro rules involve the default depth:
+\{fixed 7.00~km, Md\} $\Rightarrow$ Micro has a confidence of \ConfFixedMd{} and a conviction of \ConvFixedMd{}, and
+$P(\text{Micro} \mid \text{fixed depth}) = \PMicroGivenFixed{}$ against \PMicroGivenTenTwenty{} for 10--20~km. The depth
+of small events recorded by few stations cannot be resolved, so the fixed depth marks a small event; it carries no
+information about the source depth.
+
+\paragraph*{Depth and the Hellenic--Cyprus arc (physical, partly detection)} Without the type (run~C), the best rule
+is \{$\geq$20~km, Hellenic--Cyprus arc\} $\Rightarrow$ \lightplus{} with a lift of \BestNoTypeLift{} but a confidence of
+only \BestNoTypeConf{}. Deep events are rarely Micro (lift \LiftDeepMicro{}) and more often Minor (\LiftDeepMinor{}) or \lightplus{}
+(\LiftDeepLight{}), and the zone and the deep bin co-occur with a lift of \LiftHellenicDeep{}. Both fit the subduction of
+the African plate and the larger fault area of larger ruptures. Part of the pattern is, however, a detection effect:
+offshore events are far from the land stations, so the arc has the smallest share of Micro events (\PMicroHellenic{}
+against \PMicroOtherMin{}--\PMicroOtherMax{} elsewhere) and a higher median magnitude (\MedMagHellenic{} against
+\MedMagAegean{} in the Aegean graben).
+
+\paragraph*{Season and zone (single sequences)} \{Winter\} $\Rightarrow$ \lightplus{} (lift \LiftWinterAll{}) and
+\{EAFZ\} $\Rightarrow$ \lightplus{} (lift \LiftEafzAll{}) are driven by the February 2023 Kahramanmaraş sequence:
+\WinterLightTwentyThree{} of the \WinterLight{} winter \lightplus{} events occurred in 2023, and without 2023 the lifts
+fall to \LiftWinterNoTT{} and \LiftEafzNoTT{}. Likewise, \{Autumn, Ml\} $\Rightarrow$ East Anatolia (lift
+\LiftAutumnMlEast{}) is matched by \VanRuleEvents{} events, of which \VanRuleTwentyElevenPct{} are from 2011 and
+\VanRuleVanPct{} lie in Van province, i.e.\ the aftershocks of the October 2011 Van earthquake recorded while Ml was
+in use. Such rules describe one sequence, not a seasonal law.
+
+\paragraph*{Time of day (likely contamination)} Micro events are more frequent in daytime (\PMicroDay{}) than in the
+evening and at night (\PMicroNight{}). Tectonic earthquakes occur independently of the time of day, so daytime quarry and mine blasts recorded as small
+events are a likely cause; this remains a hypothesis that we did not test.
+
+In summary, the rules with high lift are almost all catalogue rules. The physically plausible associations (depth and
+subduction zone with larger magnitudes) have lifts of \LiftTenTwentyLight{} to \BestNoTypeLift{} but confidences of at most \MaxConfNoType{}, so they do not make
+\lightplus{} predictable on their own.

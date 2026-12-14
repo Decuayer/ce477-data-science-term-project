@@ -1,0 +1,19 @@
+\section{Conclusion}\label{sec:concl}
+
+The strongest regularities that the four methods find in the AFAD catalogue describe how the catalogue was
+produced. The magnitude type gives association rules with lifts up to
+\BestLowLift{}, is the most important feature group of the Random Forest and shifts the predicted magnitude by up to
+\TypeOtherMag{}; the fixed default depth marks small events; the year encodes the densification of the network; and
+offshore locations are associated with larger events because small ones are not detected there. Seasonal and regional
+rules are traces of single sequences, such as Kahramanmaraş in 2023 and Van in 2011.
+
+Physical structure remains visible where the methods suit it. DBSCAN with a Haversine radius of 12~km recovers
+\DbClusters{} aftershock and swarm zones that follow the active faults; K-Means separates deep and large events from
+three shallow regions; and both the association rules and the regression models link greater depth, the
+Hellenic--Cyprus arc and larger magnitudes, consistent with subduction and with larger ruptures reaching deeper. The
+magnitude class itself remains hard to predict: the ensembles raise the macro F1 score from \DTMacroF{} to at most
+\RFMacroF{}, the two ensembles are statistically tied in macro F1, and boosting spends much of its effort on labels next
+to the class boundaries, which are partly noise.
+
+Future work should remove the metadata shortcuts (magnitude type, fixed depth), evaluate on temporally separated data
+so that no aftershock sequence spans training and test sets, and treat the class boundaries as uncertain.
