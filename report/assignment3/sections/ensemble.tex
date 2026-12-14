@@ -56,21 +56,13 @@ Parallel). Best Value per Column in Bold}\label{tab:ens-test}
 \end{table*}
 
 To decide which differences exceed the sampling variability of the test set, we drew 1{,}000 paired bootstrap
-resamples~\cite{efron1993} of the test set and evaluated every model on the same resamples (Table~\ref{tab:boot}). Both
+resamples~\cite{efron1993} of the test set and evaluated every model on the same resamples (Table~\ref{tab:boot} in the Appendix). Both
 ensembles beat the decision tree in macro F1 (AdaBoost \BsMacroAD{} [\BsMacroADLo{}, \BsMacroADHi{}], Random Forest
 \BsMacroRD{} [\BsMacroRDLo{}, \BsMacroRDHi{}]). Between the ensembles, the difference in macro F1 (\BsMacroAR{},
 95\% CI [\BsMacroARLo{}, \BsMacroARHi{}]) is not significant. The Random Forest is more accurate (AdaBoost minus Random
 Forest \BsAccAR{} [\BsAccARLo{}, \BsAccARHi{}]), whereas AdaBoost recalls more \lightplus{} events (\BsLightAR{}
 [\BsLightARLo{}, \BsLightARHi{}]) at lower precision (\AdaLightPrec{} against \RFLightPrec{}), so the \lightplus{} F1
 difference is not significant.
-
-\begin{table}[!t]
-\centering
-\caption{Paired Bootstrap Differences on the Test Set (1{,}000 Resamples) with 95\% Confidence Intervals; $^{*}$: the
-Interval Excludes 0}\label{tab:boot}
-\footnotesize
-\input{generated/tab_bootstrap}
-\end{table}
 
 \subsection{Why the Ensembles Differ}
 
