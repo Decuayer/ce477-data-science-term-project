@@ -491,4 +491,25 @@ ax.set_aspect(MAP_ASPECT)
 ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, handletextpad=0.2,
           title="ε = 12 km, min_samples = 100")
 save(fig, "dbscan_map", TEXT_W)
+# ---------------------------------------------------------------------------------------------------------------
+# Notebook 08: grouped permutation importance of the Random Forest (no in-figure title; the caption describes it)
+# ---------------------------------------------------------------------------------------------------------------
+grp = pd.read_csv(RES / "xai_rf_grouped_importance.csv").sort_values("Grouped drop in macro F1")
+summ08 = json.load(open(RES / "ens_xai_summary.json"))["xai"]
+grouped_key = [k for k in summ08 if "grouped" in k][0]
+for _, r in grp.iterrows():
+    close(r["Grouped drop in macro F1"], summ08[grouped_key][r.Group], 5e-5, f"grouped importance {r.Group}")
+fig, ax = plt.subplots(figsize=(COL_W, 1.85))
+y = np.arange(len(grp))
+ax.barh(y + 0.2, grp["Sum of single-feature drops"], height=0.38, color="#bdc3c7", label="Sum of single-feature drops")
+ax.barh(y - 0.2, grp["Grouped drop in macro F1"], height=0.38, xerr=grp["Std"], color="#27ae60",
+        error_kw=dict(lw=0.7, capsize=2), label="Group shuffled together")
+ax.set_yticks(y, grp["Group"])
+ax.set_xlabel("Drop in validation macro F1")
+ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, frameon=False, columnspacing=1.0,
+          handlelength=1.2)
+ax.grid(axis="y", visible=False)
+fig.tight_layout()
+save(fig, "xai_rf_grouped_importance", COL_W)
+
 print("All recomputed numbers match the committed notebook outputs.")
