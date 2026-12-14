@@ -1,5 +1,13 @@
 \section{Interpretable AI (Bonus)}\label{sec:xai}
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth,trim=0 0 0 30bp,clip]{fig_xai_pdp_ice_magnitude}
+\caption{Partial dependence (red, dashed) and 300 centred ICE curves (blue) of the magnitude regressor of
+Assignment~\#2 for its five most important continuous features, on \XaiSub{} test events. Ticks on the horizontal axes
+mark the deciles of the data.}\label{fig:pdp-mag}
+\end{figure*}
+
 \subsection{Models and Methods}
 
 We explained two kinds of models. First, the histogram gradient boosting regressors of Assignment~\#2 for magnitude and
@@ -23,10 +31,10 @@ shows the PDP and ICE curves of the five most important continuous features of t
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth,trim=0 0 0 30bp,clip]{fig_xai_pdp_ice_magnitude}
-\caption{Partial dependence (red, dashed) and 300 centred ICE curves (blue) of the magnitude regressor of
-Assignment~\#2 for its five most important continuous features, on \XaiSub{} test events. Ticks on the horizontal axes
-mark the deciles of the data.}\label{fig:pdp-mag}
+\includegraphics[width=\textwidth,trim=0 0 0 28bp,clip]{fig_xai_rf_importance}
+\caption{Random Forest feature importance. (a) MDI on the training data, error bars: standard deviation across trees;
+(b) permutation importance on the validation set, error bars: standard deviation over 10 repeats. Both panels are
+ordered by permutation importance.}\label{fig:rfimp}
 \end{figure*}
 
 \paragraph*{Catalogue effects} The predicted magnitude falls by \PdpYearChange{} from \PdpYearFrom{} to \PdpYearTo{},
@@ -49,16 +57,22 @@ at \PdpTwoDDepthMaxLon{}\textdegree{}E, \PdpTwoDDepthMaxLat{}\textdegree{}N and 
 produces intermediate-depth earthquakes. The magnitude type has little effect on depth (shifts from \TypeDepthMin{} to
 \TypeDepthMax{}~km).
 
-\paragraph*{PDP against ALE} For the magnitude model the curves agree closely (largest difference \AleYearDiff{} for
-\code{year} and at most \AleOtherMagMax{} for the other features); the PDP range of \code{year} (\PdpYearRange{}) exceeds
-its ALE range (\AleYearRange{}) because the PDP combines early years with magnitude types used only later. For the depth
-model the location curves differ by up to \AleLatDiff{}~km: the PDP moves events to latitudes that are impossible for
-their longitude and province, and where the two disagree the ALE curve is the more reliable one. The magnitude curve of
-the depth model is stable (difference \AleMagDepthDiff{}~km). The curves are shown in Fig.~\ref{fig:app-ale}.
+\paragraph*{PDP against ALE} For the magnitude model the PDP and ALE curves agree (largest difference \AleYearDiff{}
+for \code{year}); for the depth model the location curves differ by up to \AleLatDiff{}~km because the PDP evaluates
+impossible combinations of latitude, longitude and province, so there the ALE curve is the more reliable one
+(Appendix~\ref{app:xai}).
 
 \subsection{Random Forest Classifier}
 
-Table~\ref{tab:rfimp} and Fig.~\ref{fig:rfimp} in the Appendix compare the two importance measures. The highest permutation importance belongs to
+\begin{figure}[!t]
+\centering
+\includegraphics{xai_rf_grouped_importance}
+\caption{Grouped permutation importance of the Random Forest (drop in validation macro F1 when all features of a group
+are shuffled together; error bars: standard deviation over the repeats), compared with the sum of the single-feature
+drops (grey).}\label{fig:grouped}
+\end{figure}
+
+Fig.~\ref{fig:rfimp} compares the two importance measures (values in Table~\ref{tab:rfimp} in the Appendix). The highest permutation importance belongs to
 \code{type\_Other} (\PermTypeOther{}), then \code{year} (\PermYear{}) and \code{type\_Mw} (\PermTypeMw{}), whereas MDI
 ranks latitude (\MdiLat{}) and longitude (\MdiLon{}) first and places \code{type\_Other} only \MdiTypeOtherRank{}th. The rank
 correlation between the two is only \SpearmanMdiPerm{}. MDI is computed on the training data and sums the impurity
@@ -73,14 +87,6 @@ together (Fig.~\ref{fig:grouped}). The magnitude type is the most important grou
 (\GrpLocMdi{}). For location and depth the group drop exceeds the sum of the single-feature drops (\GrpLoc{} against
 \GrpLocSum{}; \GrpDepth{} against \GrpDepthSum{}). Without retraining, this reproduces the conclusion of the
 Assignment~\#2 ablation: the magnitude type is the most informative input.
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{fig_xai_rf_grouped_importance}
-\caption{Grouped permutation importance of the Random Forest (drop in validation macro F1 when all features of a group
-are shuffled together; error bars: standard deviation over the repeats), compared with the sum of the single-feature
-drops (grey).}\label{fig:grouped}
-\end{figure}
 
 All effects describe the models, which were trained on a random split that places events of the same aftershock
 sequence in the training and test sets. They are associations in the catalogue, not causal statements.

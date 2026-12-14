@@ -6,17 +6,10 @@ Each event is one transaction with exactly one item from each of six attributes,
 \emph{magnitude class} reuses the three classes of Assignment~\#2. The \emph{depth range} has the bins $<$5, 5--10,
 10--20 and $\geq$20~km and a separate item for the fixed depth of exactly 7.00~km that AFAD assigns when the depth
 cannot be resolved (\SupFixedDepth{} of the events). The \emph{zone} is an approximate tectonic region derived from the
-distance to simplified NAFZ and EAFZ traces and from coordinate boxes (Fig.~\ref{fig:zones}). The \emph{magnitude type}
+distance to simplified NAFZ and EAFZ traces and from coordinate boxes (Fig.~\ref{fig:zones} in the Appendix). The \emph{magnitude type}
 uses the five groups of the one-hot features of Assignment~\#2 (ML, Md, Ml, Mw and MW/other, where the last group is
 almost entirely the upper-case MW label). The \emph{season} and the \emph{time of day} (four six-hour blocks) come from
 the event timestamp.
-
-\begin{figure}[!t]
-\centering
-\includegraphics{assoc_zones}
-\caption{Approximate tectonic zone assigned to each event for the item \code{Zone}, with the simplified NAFZ and EAFZ
-traces used for the assignment. The legend gives the number of events per zone.}\label{fig:zones}
-\end{figure}
 
 We mined frequent itemsets with Apriori~\cite{agrawal1994} in mlxtend~\cite{raschka2018} and generated rules
 $X \Rightarrow Y$ with a lift above 1. Besides support and confidence, we report lift (confidence divided by the support
