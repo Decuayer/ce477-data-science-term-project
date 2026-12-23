@@ -115,7 +115,12 @@ jupyter lab notebooks/02_classification_analysis.ipynb
 
 ## Reproducing the analysis
 
-Run notebooks 01 to 08 in numerical order; notebook 08 reads the model parameters that notebook 07 writes to `results/`. Notebook 00 can be skipped. It looks for `./data` relative to the working directory, so it only finds the file when that is the repository root.
+To reproduce the reported results, run notebooks 02 to 08 in numerical order on the included preprocessed file. Notebook 08 reads the model parameters that notebook 07 writes to `results/`. Some classification scores can differ in the third decimal place between runs.
+
+> [!NOTE]
+> Re-running notebook 01 replaces the preprocessed file with a slightly different one (154,240 instead of 153,439 events): the current code assigns the median position to 801 events with unrecoverable coordinates, which the included file leaves out. Later results then change, and notebooks 07 and 08 stop at their consistency checks. Restore the file with `git restore data/`.
+
+Notebook 00 can be skipped. It looks for `./data` relative to the working directory, so it only finds the file when that is the repository root.
 
 | Notebook | Purpose | Outputs |
 | --- | --- | --- |

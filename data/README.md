@@ -3,7 +3,7 @@
 | File | Rows | Columns | Description |
 | --- | --- | --- | --- |
 | `afad_earthquake_data_raw.csv` | 164,940 | 15 | Catalogue as downloaded from AFAD |
-| `afad_earthquake_data_preprocessed.csv` | 153,439 | 36 | Analysis set written by [notebook 01](../notebooks/01_dataset_analysis.ipynb) |
+| `afad_earthquake_data_preprocessed.csv` | 153,439 | 36 | Analysis set prepared with [notebook 01](../notebooks/01_dataset_analysis.ipynb) |
 
 ## Source and collection
 
@@ -58,6 +58,7 @@ No values are missing.
 - **Magnitude type:** `Mw` and `MW` both denote moment magnitude, and `ML` and `Ml` local magnitude. The spelling depends on the period.
 - **Residuals:** 14,082 `Rms` values have probably lost their decimal separator. The filter `rms < 50` therefore removed 9,892 events that were probably valid.
 - **Coverage:** 1997 is missing completely, and few events are recorded before 1999.
+- **Regeneration:** the current code of notebook 01 does not reproduce this file exactly. It keeps 801 events with unrecoverable coordinates at the median position and writes 154,240 rows and 31 columns.
 - **Offshore label:** `Offshore / Sea` also includes events on land in neighbouring countries.
 
 The [final report](../reports/final-report.pdf) (Sections III and IV) discusses these issues in detail.
