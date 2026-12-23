@@ -62,16 +62,16 @@ Events are grouped into three magnitude classes: Micro (M < 3), Minor (3 ≤ M <
 | Report | What was done |
 | --- | --- |
 | **[Final report](reports/final-report.pdf)** | Complete study: data audit, all models, a test on later years and a comparison with the physical laws |
-| [Assignment 0](reports/assignment-0-proposal.pdf) | Project proposal, research question and data source |
-| [Assignment 1](reports/assignment-1-eda-preprocessing.pdf) | Exploratory data analysis and preprocessing |
-| [Assignment 2](reports/assignment-2-classification-regression.pdf) | Classification of magnitude classes; regression of magnitude and depth |
-| [Assignment 3](reports/assignment-3-clustering-ensembles.pdf) | Association rules, clustering, ensemble learning and interpretable AI |
+| [Assignment&nbsp;0](reports/assignment-0-proposal.pdf) | Project proposal, research question and data source |
+| [Assignment&nbsp;1](reports/assignment-1-eda-preprocessing.pdf) | Exploratory data analysis and preprocessing |
+| [Assignment&nbsp;2](reports/assignment-2-classification-regression.pdf) | Classification of magnitude classes; regression of magnitude and depth |
+| [Assignment&nbsp;3](reports/assignment-3-clustering-ensembles.pdf) | Association rules, clustering, ensemble learning and interpretable AI |
 
 Where the reports differ, the final report applies: it recomputed the descriptive statistics of Assignment 1 from the raw data. Summaries are in [reports/README.md](reports/README.md).
 
 ## Dataset
 
-| | |
+| Property | Value |
 | --- | --- |
 | Source | [AFAD earthquake catalogue](https://deprem.afad.gov.tr/event-catalog) |
 | Period | 1 January 1995 to 5 October 2026 |
