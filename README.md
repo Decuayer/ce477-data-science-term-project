@@ -1,245 +1,181 @@
-# AFAD Seismic Activity Analysis and Data Science Pipeline
+# Earthquakes and Aftershocks in Turkey: Physical Laws vs. Machine Learning
 
-**Course:** CE 477 – Data Science  
-**Institution:** Izmir University of Economics  
-**Department:** Department of Computer Engineering  
+An analysis of 31 years of Turkish seismicity that tests what machine learning adds to the empirical laws of seismology, using the public earthquake catalogue of the Disaster and Emergency Management Authority (AFAD).
 
----
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![scikit-learn 1.6.1](https://img.shields.io/badge/scikit--learn-1.6.1-orange)
 
-## 1. Project Overview
+Term project for CE 477 Data Science, Izmir University of Economics. The complete study is described in the [final report](reports/final-report.pdf).
 
-This repository contains the end-to-end data science project developed for the CE 477 Data Science course at Izmir University of Economics. The project investigates seismic activity records across Turkey and adjacent regions provided by the Republic of Turkey Ministry of Interior Disaster and Emergency Management Authority (AFAD). 
+## Overview
 
-The project follows the course assignments as one reproducible pipeline on the same catalogue:
-- **Assignment #1 – Data collection, EDA and preprocessing:** ingestion of the raw AFAD records, exploratory data analysis, cleaning, encoding, discretization and feature engineering, producing the preprocessed dataset used by all later stages.
-- **Assignment #2 – Supervised learning:** multi-class classification of the earthquake severity class (`Micro`, `Minor`, `Light+`) and regression of two numeric targets (magnitude and focal depth).
-- **Assignment #3 – Unsupervised and advanced methods:** association rule mining (Apriori), clustering, ensemble learning (AdaBoost vs. Random Forest) and interpretable AI (partial dependence, ALE and feature importance).
+Empirical laws have described earthquake sequences for more than a century: Gutenberg–Richter for magnitudes, Omori–Utsu for aftershock decay and Båth for the largest aftershock. This project asks **what machine learning adds to these laws when the only input is an ordinary national catalogue**. Three research questions guide the work:
 
----
+1. Can clustering recover the fault geometry from epicentres alone?
+2. Can supervised models separate aftershocks from background seismicity?
+3. Can regression models forecast aftershock decay better than the Omori–Utsu law?
 
-## 2. Repository Structure
+The course assignments extend the study to magnitude and depth prediction, association rules, ensemble learning and interpretable AI on the same data.
+
+## Key findings
+
+Events are grouped into three magnitude classes: Micro (M < 3), Minor (3 ≤ M < 4) and Light+ (M ≥ 4). Macro F1 weights the three classes equally.
+
+| Analysis | Main result | Reference point |
+| --- | --- | --- |
+| Data analysis | 66.9% of events are Micro and 3.1% are Light+; 19.2% have a depth of exactly 7.00 km | – |
+| Classification | Gradient boosting: accuracy 0.754, macro F1 0.583 | Majority class: 0.669, 0.267 |
+| Regression, magnitude | Gradient boosting: RMSE 0.294, R² 0.502 | Linear regression: 0.340, 0.335 |
+| Regression, depth | Gradient boosting: RMSE 7.51 km, R² 0.297 | Linear regression: 8.36 km, 0.131 |
+| Association rules | Strongest Light+ rule: lift 20.42 | 3.88 without the magnitude type |
+| Clustering | DBSCAN: 70 dense zones, 22.6% noise | K-Means: 5 broad groups |
+| Ensemble learning | Random forest: macro F1 0.588; AdaBoost: 0.582 | Single decision tree: 0.559 |
+| Interpretability | Shuffling the magnitude type lowers macro F1 by 0.176, the largest drop of any feature group | Time: 0.092 |
+| Temporal test ¹ | Macro F1 falls from 0.583 to 0.334 on the latest 20% of events | 0.439 after merging two spellings of one label |
+| Aftershock forecast ¹ | Random forest: error 0.438 | Omori–Utsu, regional parameters: 0.407 (lower is better) |
+
+¹ From Section XI of the [final report](reports/final-report.pdf); see [Limitations](#limitations).
+
+- **Most of the predictive skill comes from a label, not from physics.** AFAD reports moment magnitude mainly for larger events, so the magnitude type reveals the size. Rules, feature ablation, permutation importance and partial dependence all point to it.
+- **Rare large events remain hard to detect.** The best classifier finds 30% of the Light+ events. Class weighting raises recall to 72–79% across the four classifiers, at the cost of many more false alarms.
+- **Clusters show recent sequences rather than faults.** Only 15.5% of the clustered events lie within 20 km of the two main fault traces.
+- **The physical laws remain the stronger baseline.** A random forest did not forecast aftershock counts better than an Omori–Utsu law with regional parameters. Machine learning was most useful for exposing how the catalogue was produced.
+
+![Map of the epicentres in Turkey coloured by focal depth](figures/fig5_spatial_scatter.png)
+
+*Epicentres coloured by depth. Deep events concentrate in the south-west, along the Hellenic and Cyprus arcs.*
+
+![Map of the DBSCAN clusters with the ten largest clusters highlighted](figures/fig_clust_dbscan_map.png)
+
+*DBSCAN clusters (radius 12 km, at least 100 events). The largest mark known sequences such as Kahramanmaraş and Van.*
+
+![Bar chart of classification scores after removing feature groups](figures/fig26_feature_ablation.png)
+
+*Without the magnitude type, Light+ recall falls from 0.269 to 0.030 (gradient boosting, validation set).*
+
+<img src="figures/fig_xai_rf_grouped_importance.png" alt="Bar chart of grouped permutation importance of the random forest" width="560">
+
+*Grouped permutation importance of the random forest: the magnitude type matters most.*
+
+## Reports
+
+| Report | What was done |
+| --- | --- |
+| **[Final report](reports/final-report.pdf)** | Complete study: data audit, all models, a test on later years and a comparison with the physical laws |
+| [Assignment&nbsp;0](reports/assignment-0-proposal.pdf) | Project proposal, research question and data source |
+| [Assignment&nbsp;1](reports/assignment-1-eda-preprocessing.pdf) | Exploratory data analysis and preprocessing |
+| [Assignment&nbsp;2](reports/assignment-2-classification-regression.pdf) | Classification of magnitude classes; regression of magnitude and depth |
+| [Assignment&nbsp;3](reports/assignment-3-clustering-ensembles.pdf) | Association rules, clustering, ensemble learning and interpretable AI |
+
+Where the reports differ, the final report applies: it recomputed the descriptive statistics of Assignment 1 from the raw data. Summaries are in [reports/README.md](reports/README.md).
+
+## Dataset
+
+| Property | Value |
+| --- | --- |
+| Source | [AFAD earthquake catalogue](https://deprem.afad.gov.tr/event-catalog) |
+| Period | 1 January 1995 to 5 October 2026 |
+| Coverage | Turkey and surrounding region, M ≥ 2.5 |
+| Raw data | 164,940 events, 15 columns |
+| Analysis set | 153,439 events, 36 columns |
+
+Both files are included in the repository. See [data/README.md](data/README.md) for the collection method, the data dictionary and known quality issues.
+
+## Repository structure
 
 ```text
 .
-├── data/
-│   ├── afad_earthquake_data_raw.csv           # Raw seismic dataset retrieved from AFAD
-│   └── afad_earthquake_data_preprocessed.csv  # Cleaned, encoded, and preprocessed dataset
-├── figures/                                   # Exported visualizations and analytical plots
-│   ├── fig1_magnitude_type_distribution.png
-│   ├── fig2_numeric_boxplots.png
-│   ├── fig3_depth_mag_boxplot.png
-│   ├── fig4_histograms.png
-│   ├── fig5_spatial_scatter.png
-│   ├── fig6_depth_vs_magnitude.png
-│   ├── fig7_temporal_lineplot.png
-│   ├── fig8_correlation_matrix.png
-│   ├── fig9_outlier_filtered_boxplots.png
-│   ├── fig10_discretized_magnitude_classes.png
-│   ├── fig11_pca_2d_projection.png
-│   ├── fig12_pca_3d_projection.png
-│   ├── fig13_data_augmentation_smote.png
-│   ├── fig14_decision_tree_visualization.png
-│   ├── fig15_feature_importance_and_spatial_map.png
-│   ├── fig16_confusion_matrices_comparison.png
-│   ├── fig17_classification_metrics_comparison.png
-│   ├── fig18_regression_magnitude_actual_vs_predicted.png
-│   ├── fig19_regression_depth_actual_vs_predicted.png
-│   ├── fig20_simple_linear_regression_lines.png
-│   ├── fig21_regression_metrics_comparison.png
-│   ├── fig22_regression_coefficients_and_importance.png
-│   ├── fig23_compact_decision_tree.png
-│   ├── fig24_class_balance_experiment.png
-│   ├── fig25_permutation_importance.png
-│   ├── fig26_feature_ablation.png
-│   ├── fig27_regression_residuals.png
-│   ├── fig_assoc_item_support.png             # Assignment #3: association rule mining
-│   ├── fig_assoc_lightplus_rules_type_ablation.png
-│   ├── fig_assoc_rules_support_confidence.png
-│   ├── fig_assoc_single_item_lift_heatmap.png
-│   ├── fig_assoc_tectonic_zones_map.png
-│   ├── fig_clust_kmeans_k_selection.png       # Assignment #3 Part 2: K-Means elbow, silhouette and Davies–Bouldin vs. k
-│   ├── fig_clust_kmeans_map.png               # K-Means (k = 5) clusters on the map
-│   ├── fig_clust_kmeans_depth_magnitude.png   # K-Means clusters in the magnitude–depth plane
-│   ├── fig_clust_kmeans_location_only.png     # Location-only K-Means with the simplified fault traces
-│   ├── fig_clust_hier_dendrogram_single.png   # Hierarchical single-linkage dendrogram
-│   ├── fig_clust_hier_dendrogram_complete.png # Hierarchical complete-linkage dendrogram
-│   ├── fig_clust_hier_pca_and_metrics.png     # Silhouette vs. k and 2D PCA cluster projections
-│   ├── fig_clust_dbscan_kdistance.png         # Haversine k-distance curves (N = 153,439)
-│   ├── fig_clust_dbscan_map.png               # Geographic map of the Haversine DBSCAN clusters
-│   ├── fig_clust_dbscan_sizes_and_sensitivity.png # DBSCAN cluster sizes, noise ratio and eps sensitivity
-│   ├── fig_ens_adaboost_tuning.png            # Assignment #3 Part 3: AdaBoost validation tuning
-│   ├── fig_ens_boosting_curve.png             # Train/validation boosting curves
-│   ├── fig_ens_rf_trees_curve.png             # Random Forest: validation macro F1 vs. number of trees
-│   ├── fig_ens_confusion_matrices.png         # Test confusion matrices (DT, AdaBoost, RF)
-│   ├── fig_ens_metrics_comparison.png         # Weighted vs. macro test metrics
-│   ├── fig_ens_class_balance.png              # Cost-sensitive ensembles, Light+ precision-recall
-│   ├── fig_ens_boundary_error.png             # Error rate by distance to the magnitude class boundary
-│   ├── fig_xai_pdp_ice_magnitude.png          # Assignment #3 Part 4: PDP + ICE (magnitude regression)
-│   ├── fig_xai_pdp_ice_depth.png              # PDP + ICE (depth regression)
-│   ├── fig_xai_pdp_type_effects.png           # Categorical PDP of the magnitude type
-│   ├── fig_xai_pdp_2d_location.png            # 2D PDP latitude x longitude
-│   ├── fig_xai_ale_vs_pdp.png                 # ALE vs. PDP
-│   ├── fig_xai_rf_importance.png              # Random Forest MDI vs. permutation importance
-│   └── fig_xai_rf_grouped_importance.png      # Grouped permutation importance
-├── notebooks/
-│   ├── 00_afad_earthquake_data_collection.ipynb  # Data retrieval pipeline (API and cloud fallback)
-│   ├── 01_dataset_analysis.ipynb                 # EDA, statistical analysis, and preprocessing
-│   ├── 02_classification_analysis.ipynb          # Assignment #2: Multi-class seismic severity classification
-│   ├── 03_regression_analysis.ipynb              # Assignment #2: Magnitude and depth regression
-│   ├── 04_association_mining.ipynb               # Assignment #3: Apriori association rule mining
-│   ├── 05_kmeans_clustering.ipynb                # Assignment #3: K-Means clustering and comparison of the three clustering methods
-│   ├── 06_hierarchical_dbscan_clustering.ipynb   # Assignment #3: Hierarchical & Haversine DBSCAN clustering
-│   ├── 07_ensemble_learning.ipynb                # Assignment #3 Part 3: AdaBoost vs. Random Forest
-│   └── 08_interpretable_ai.ipynb                 # Assignment #3 Part 4: PDP/ICE/ALE and Random Forest importance
-├── results/                                   # Result tables exported by the notebooks
-│   ├── cls_*.csv                              # Classification (02): metrics, tuning, class balance, ablation, CIs
-│   ├── reg_*.csv                              # Regression (03): test summary, data facts, ablation, bootstrap, timing
-│   ├── assoc_*.csv                            # Association mining (04): rule tables and single-item lift
-│   ├── clust_kmeans_*.csv                     # Clustering (05): k selection, cluster profiles, zone tables, comparison with hierarchical and DBSCAN
-│   ├── clust_hier_*.csv, clust_dbscan_*.csv   # Clustering (06): hierarchical metrics/profiles, DBSCAN cluster summary and sensitivity
-│   ├── clust_method_comparison.csv            # Clustering (05): side-by-side comparison of the three methods
-│   ├── clust_kmeans_summary.json              # Headline numbers of notebook 05
-│   ├── clust_hier_dbscan_summary.json         # Headline numbers of notebook 06
-│   ├── ens_*.csv                              # Ensemble learning (07): grids, test metrics, timing, experiments
-│   ├── xai_*.csv                              # Interpretable AI (08): permutation importance, PDP/ALE values, RF importance
-│   └── ens_xai_summary.json                   # Headline numbers of notebooks 07 and 08
-├── report/assignment3/                        # IEEE LaTeX report of Assignment #3
-│   ├── main.tex, sections/, refs.bib          # Report sources
-│   ├── scripts/build_tables.py                # Writes generated/numbers.tex and generated/tab_*.tex from results/
-│   ├── scripts/make_report_figures.py         # Re-draws the 04/05/06 figures at print size (figures/*.pdf)
-│   └── build.sh, Makefile, latexmkrc          # Build: tables, then latexmk
-├── run_classification.py                      # Standalone classification training & evaluation script
-├── run_regression.py                          # Standalone regression training & evaluation script
-├── requirements.txt                           # Pinned Python package dependencies
-├── .gitignore                                 # System and environment exclusions
-└── README.md                                  # Project documentation
+├── data/                   Raw and preprocessed catalogue, data dictionary
+├── figures/                Figures exported by the notebooks
+├── notebooks/              Analysis notebooks, numbered in execution order
+├── reports/                Submitted reports (PDF) with summaries
+├── results/                Metrics and tables exported by the notebooks
+├── run_classification.py   Script version of the base classification pipeline
+├── run_regression.py       Script version of the base regression pipeline
+└── requirements.txt        Pinned dependencies
 ```
 
----
+## Getting started
 
-## 3. Methodological Workflow
-
-### 3.1. Data Ingestion and Pipeline Architecture
-The collection stage (`notebooks/00_afad_earthquake_data_collection.ipynb`) connects to the AFAD Earthquake Department API with automated date-chunking to bypass query payload constraints. It incorporates fallback mechanisms to ensure complete retrieval of historical seismic observations.
-
-### 3.2. Exploratory Data Analysis (EDA)
-The statistical and descriptive inspection (`notebooks/01_dataset_analysis.ipynb`) covers:
-- **Dimensionality and Metadata Inspection:** Structural checks and type verification across spatial, temporal, and magnitude attributes.
-- **Missing Value Auditing:** Quantitative analysis of completeness across features.
-- **Categorical and Ordinal Distributions:** Evaluation of magnitude measurement types (e.g., $M_w$, $M_l$) and geographical event classifications.
-- **Dispersion Analytics:** Interquartile range (IQR) boxplots and continuous frequency histograms evaluating earthquake depth and magnitude.
-- **Bivariate and Spatial Relationships:** Depth-magnitude interaction scatter plots and geographical coordinate mappings.
-- **Temporal Trends:** Longitudinal event frequencies and seasonal variance tracking.
-
-### 3.3. Data Preprocessing and Feature Engineering
-- **Multicollinearity Assessment:** Feature correlation matrix estimation via heatmaps.
-- **Outlier Mitigation:** Domain-informed boundary filtering to remove corrupted and unphysical instrument readings.
-- **Attribute Discretization:** Transformation of continuous magnitude values into standardized earthquake severity intervals.
-- **Scaling and Encoding:** Implementation of Min-Max normalization, Z-score standardization, and One-Hot Encoding for categorical variables.
-- **Dimensionality Reduction:** 2D and 3D Principal Component Analysis (PCA) to evaluate variance explained and feature separability.
-- **Class Balancing:** Application of Synthetic Minority Over-sampling Technique (SMOTE) to address severe frequency imbalances across high-magnitude classes.
-
-### 3.4. Supervised Classification (`notebooks/02_classification_analysis.ipynb`)
-- **Discretized Target Selection:** Multi-class classification of seismic severity tiers (`Micro (<3.0)`, `Minor (3.0-3.9)`, and `Light+ (>=4.0)`) with strict exclusion of target-leaking attributes.
-- **Stratified Partitioning:** Split into **60% Training** ($92,063$ events), **20% Validation** ($30,688$ events), and **20% Testing** ($30,688$ events) sets, fitting all feature encoders and `StandardScaler` transformations strictly on the Training set.
-- **Classification Algorithms:** Training, validation hyperparameter tuning, and testing evaluation of four classifiers: **Decision Tree Classifier**, **Random Forest Classifier**, **Logistic Regression**, and **Gradient Boosting (`HistGradientBoostingClassifier`)**.
-- **Model Visualization and Evaluation:** Decision Tree rule structure plotting (`fig14`), Gini feature importance and spatial tectonic prediction mapping (`fig15`), normalized confusion matrices (`fig16`), and comparative evaluation across **Accuracy, Precision, Recall, and F1-Score** (`fig17`).
-- **Additional Experiments:** Per-class metrics with a majority-class baseline, validation-set tuning of the remaining classifiers, cost-sensitive (class-balanced) training (`fig24`), a compact depth-3 decision tree (`fig23`), feature-group ablation (`fig26`), permutation importance (`fig25`), bootstrap 95% confidence intervals on the testing set, and an out-of-fold target-encoding sensitivity check (`results/cls_*`).
-
-### 3.5. Regression (`notebooks/03_regression_analysis.ipynb`)
-- **Targets:** Two numeric targets modelled independently – `magnitude` and focal `depth` (km). Each target uses the other one as an additional predictor, next to the coordinates, `rms`, `year`, cyclic month/hour features and the `type_*` columns; all target-derived columns are excluded.
-- **Depth Filter:** For the depth target, events with the fixed default depth of exactly 7.00 km and events shallower than 1 km are removed ($123,903$ events remain).
-- **Partitioning:** **70% Training / 30% Testing** split (`random_state=42`), with province frequency / mean-target encodings and the `StandardScaler` fitted on the training split only.
-- **Regression Algorithms:** **Linear Regression**, **Random Forest Regressor**, and **Gradient Boosting (`HistGradientBoostingRegressor`)**, compared against a mean predictor using **RMSE, MAPE and Pearson r** (MAE and $R^2$ reported additionally).
-- **Visualization and Diagnostics:** Actual vs. predicted plots (`fig18`, `fig19`), simple linear regression lines (`fig20`), metric comparison (`fig21`), coefficients and feature importances (`fig22`), and additional experiments – data facts, univariate correlations, ablation, residual analysis (`fig27`) and paired bootstrap of RMSE differences (`results/reg_*`).
-
-### 3.6. Association Rule Mining (`notebooks/04_association_mining.ipynb`)
-- **Transactions:** Each earthquake is one transaction of six items – magnitude class, depth range (with the AFAD default depth of 7.00 km as its own item), approximate tectonic zone (distance to simplified NAFZ/EAFZ traces and coordinate boxes), season, time of day and magnitude type – one-hot encoded with `TransactionEncoder`.
-- **Frequent Itemsets:** **Apriori** (`mlxtend`) with `min_support = 0.01`, plus a targeted run with `min_support = 0.002` for the rare `Light+` class.
-- **Rule Evaluation:** Rules with lift > 1 are described by **support, confidence, lift, leverage and conviction**, redundant rules are pruned, and the rules with a magnitude-class consequent are analysed, including how much of them is explained by catalogue metadata (`fig_assoc_*`, `results/assoc_*`).
-
-### 3.7. K-Means Clustering (`notebooks/05_kmeans_clustering.ipynb`)
-- **Partitioning:** K-Means on standardised `latitude`, `longitude`, `depth` and `magnitude` of all $153,439$ events; $k = 5$ is chosen with the elbow, the sampled silhouette coefficient and the Davies–Bouldin index (`fig_clust_kmeans_k_selection`).
-- **Clusters:** Size and centroid (original units) of every cluster, maps and the magnitude–depth plane (`fig_clust_kmeans_map`, `fig_clust_kmeans_depth_magnitude`), and a comparison with the tectonic zones of notebook 04, including $k = 6$ and location-only K-Means (`fig_clust_kmeans_location_only`).
-- **Comparison:** K-Means vs. single and complete linkage on the same stratified $n = 4,000$ sample (internal indices), and vs. Haversine DBSCAN on the full catalogue (ARI, NMI), summarised in `results/clust_method_comparison.csv`.
-
-### 3.8. Hierarchical & Haversine DBSCAN Clustering (`notebooks/06_hierarchical_dbscan_clustering.ipynb`)
-- **Hierarchical Agglomerative Clustering:** Because an exact pairwise distance matrix over all $153,439$ records would require $87.71\text{ GB}$ (condensed) / $175.41\text{ GB}$ (dense), a stratified random sample of **$n = 4,000$ events** across severity tiers (`Micro`, `Minor`, `Light+`) is standardized across `latitude`, `longitude`, `depth`, `magnitude`, and `rms`. **Single** and **Complete** linkage are compared via separate dendrograms (`fig_clust_hier_dendrogram_single`, `fig_clust_hier_dendrogram_complete`), cophenetic correlation, Silhouette/Davies–Bouldin/Calinski–Harabasz indices across $k = 2..8$, and 2D PCA projections (`fig_clust_hier_pca_and_metrics`).
-- **Spatial Haversine DBSCAN:** Executed across the **full catalog ($N = 153,439$)** on radian `(latitude, longitude)` coordinates using a spherical `BallTree` with `metric='haversine'` ($\varepsilon_{\text{rad}} = \text{eps}_{\text{km}} / 6371.0$). Selecting `eps = 12.0 km` and `min_samples = 100` from the $k$-distance curve (`fig_clust_dbscan_kdistance`) together with a sensitivity sweep (at $15$ km the western clusters merge) yields **$70$ seismic clusters** and **$22.59\%$ noise**, mapped geographically across Anatolia (`fig_clust_dbscan_map`, `fig_clust_dbscan_sizes_and_sensitivity`, `results/clust_*`).
-
-### 3.9. Ensemble Learning (`notebooks/07_ensemble_learning.ipynb`)
-- **Setup:** Re-uses the Assignment #2 classification split (60/20/20, 19 leakage-free features) with assertions that reproduce the Assignment #2 numbers; the Decision Tree is the common base learner.
-- **Ensembles:** **AdaBoost (SAMME)** and **Random Forest**, both tuned on the validation set with macro F1 (`staged_predict` for the number of boosting rounds, out-of-bag score for the forest).
-- **Evaluation:** Test-set comparison against the single Decision Tree and a majority-class baseline (per-class metrics, ROC-AUC, Light+ PR-AUC, training cost), paired bootstrap confidence intervals, cost-sensitive variants, an error analysis near the magnitude class boundaries and a bias–variance view (`fig_ens_*`, `results/ens_*`).
-
-### 3.10. Interpretable AI (`notebooks/08_interpretable_ai.ipynb`)
-- **Feature effects:** Partial dependence with centred ICE curves, categorical PDP of the magnitude type, 2D latitude × longitude PDP and first-order ALE for the Assignment #2 magnitude and depth regression models.
-- **Feature importance:** MDI (Gini) importance, permutation importance and grouped permutation importance of the Part 3 Random Forest (`fig_xai_*`, `results/xai_*`).
-- **Summary:** Headline numbers of both notebooks are exported to `results/ens_xai_summary.json`.
-
----
-
-## 4. Environment and Setup
-
-### Prerequisites
-- Python 3.10–3.12 (tested on Python 3.12; the pinned package versions do not install on Python 3.14)
-- Jupyter Notebook / JupyterLab environment
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Decuayer/ce477-data-science-term-project.git
-   cd ce477-data-science-term-project
-   ```
-
-2. Create and activate a virtual environment:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   ```
-
-3. Install required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-## 5. Execution
-
-The analysis and preprocessing stages can be reproduced sequentially:
-
-1. **Data Ingestion:**
-   Open and execute `notebooks/00_afad_earthquake_data_collection.ipynb` to regenerate or verify the raw dataset.
-2. **Analysis and Preprocessing:**
-   Execute `notebooks/01_dataset_analysis.ipynb` to reproduce the statistical figures in `figures/` and export `data/afad_earthquake_data_preprocessed.csv`.
-3. **Classification Modeling:**
-   Execute `notebooks/02_classification_analysis.ipynb` to train and evaluate the classification models and export `fig14`–`fig17`, `fig23`–`fig26` and `results/cls_*`.
-4. **Regression Modeling:**
-   Execute `notebooks/03_regression_analysis.ipynb` to train and evaluate the regression models and export `fig18`–`fig22`, `fig27` and `results/reg_*`.
-5. **Association Rule Mining:**
-   Execute `notebooks/04_association_mining.ipynb` to mine the association rules and export `fig_assoc_*` and `results/assoc_*`.
-6. **K-Means Clustering:**
-   Execute `notebooks/05_kmeans_clustering.ipynb` to run K-Means and the cross-method comparison and export `fig_clust_kmeans_*`, `results/clust_kmeans_*` and `results/clust_method_comparison.csv`.
-7. **Hierarchical & Haversine DBSCAN Clustering:**
-   Execute `notebooks/06_hierarchical_dbscan_clustering.ipynb` to run stratified hierarchical clustering and full-catalog Haversine DBSCAN and export `fig_clust_hier_*`, `fig_clust_dbscan_*`, `results/clust_hier_*` and `results/clust_dbscan_*`.
-8. **Ensemble Learning:**
-   Execute `notebooks/07_ensemble_learning.ipynb` (about 10 minutes on a laptop CPU) to tune and compare AdaBoost and Random Forest and export `fig_ens_*` and `results/ens_*`.
-9. **Interpretable AI:**
-   Execute `notebooks/08_interpretable_ai.ipynb` after step 8 (it reads the selected Random Forest parameters from `results/ens_xai_summary.json`) to export `fig_xai_*` and `results/xai_*`.
-
-Any notebook can also be run headless from the repository root: `jupyter nbconvert --to notebook --execute --inplace notebooks/<name>.ipynb`.
-
-### Building the Assignment #3 report
-
-The report in `report/assignment3/` takes every number from `results/` (no number is typed by hand) and needs the
-project venv and a TeX Live installation with `latexmk`:
+**Prerequisites:** Python 3.12 and Git. The pinned versions do not install on Python 3.14.
 
 ```bash
-cd report/assignment3
-./build.sh              # python scripts/build_tables.py && latexmk -pdf main.tex
-./build.sh --figures    # additionally re-draws figures/*.pdf (asserts that the recomputed numbers match results/)
+git clone https://github.com/Decuayer/ce477-data-science-term-project.git
+cd ce477-data-science-term-project
+python3.12 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-`main.pdf` is not committed; the submitted copy is `CE477_Group9_Assignment3.pdf`.
+**Quick start:** the data files are included, so any notebook from 01 to 08 can be opened directly.
+
+```bash
+jupyter lab notebooks/02_classification_analysis.ipynb
+```
+
+## Reproducing the analysis
+
+To reproduce the reported results, run notebooks 02 to 08 in numerical order on the included preprocessed file. Notebook 08 reads the model parameters that notebook 07 writes to `results/`. Some classification scores can differ in the third decimal place between runs.
+
+> [!NOTE]
+> Re-running notebook 01 replaces the preprocessed file with a slightly different one (154,240 instead of 153,439 events): the current code assigns the median position to 801 events with unrecoverable coordinates, which the included file leaves out. Later results then change, and notebooks 07 and 08 stop at their consistency checks. Restore the file with `git restore data/`.
+
+Notebook 00 can be skipped. It looks for `./data` relative to the working directory, so it only finds the file when that is the repository root.
+
+| Notebook | Purpose | Outputs |
+| --- | --- | --- |
+| [00](notebooks/00_afad_earthquake_data_collection.ipynb) | Load the raw catalogue (optional; the file is included) | – |
+| [01](notebooks/01_dataset_analysis.ipynb) | Exploratory analysis and preprocessing | `fig1`–`fig13`, preprocessed CSV |
+| [02](notebooks/02_classification_analysis.ipynb) | Magnitude class prediction | `fig14`–`fig17`, `fig23`–`fig26`, `cls_*` |
+| [03](notebooks/03_regression_analysis.ipynb) | Magnitude and depth regression | `fig18`–`fig22`, `fig27`, `reg_*` |
+| [04](notebooks/04_association_mining.ipynb) | Association rules (Apriori) | `fig_assoc_*`, `assoc_*` |
+| [05](notebooks/05_kmeans_clustering.ipynb) | K-Means and comparison of clustering methods | `fig_clust_kmeans_*`, `clust_kmeans_*`, `clust_method_comparison` |
+| [06](notebooks/06_hierarchical_dbscan_clustering.ipynb) | Hierarchical clustering and DBSCAN | `fig_clust_hier_*`, `fig_clust_dbscan_*`, `clust_hier_*`, `clust_dbscan_*` |
+| [07](notebooks/07_ensemble_learning.ipynb) | AdaBoost and random forest (about 10 minutes) | `fig_ens_*`, `ens_*` |
+| [08](notebooks/08_interpretable_ai.ipynb) | Interpretable AI: partial dependence, ALE, feature importance | `fig_xai_*`, `xai_*` |
+
+Figures are written to `figures/` and tables to `results/`, replacing the existing files. To run a notebook without the browser:
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_classification_analysis.ipynb
+```
+
+## Methodology
+
+- **Preprocessing:** misplaced decimal separators in the coordinates are restored, and records outside the study area or with implausible values are removed.
+- **Classification:** four models on a stratified 60/20/20 split, tuned on the validation set. Columns derived from the magnitude are excluded.
+- **Regression:** three models on a 70/30 split. The depth model excludes events at the default depth of 7.00 km and those shallower than 1 km.
+- **Association rules:** Apriori on six discretised attributes per event, with and without the magnitude type.
+- **Clustering:** K-Means and DBSCAN (great-circle distance) on all events; hierarchical clustering on a stratified sample of 4,000.
+- **Ensembles and interpretability:** AdaBoost and random forest compared with paired bootstrap intervals, then explained with partial dependence, ALE and permutation importance.
+
+All experiments use a fixed random seed of 42. Details are in the notebooks and the [final report](reports/final-report.pdf).
+
+## Limitations
+
+- **Random splits.** The scores of notebooks 02, 03, 07 and 08 come from random splits and overstate performance on future events, as the temporal test shows.
+- **Mixed magnitude scales.** Local, duration and moment magnitudes were not converted to one scale.
+- **Damaged residuals.** The `rms` filter removed 9,892 events that were probably valid. In the final report, repairing them changed no main score by more than 0.01.
+- **Inferred explanations.** The default depth and the lost decimal separators are inferred from the data and not confirmed by AFAD.
+- **Final report experiments.** The code for the repaired data set, the temporal test and the aftershock experiments (Section XI) is not included in this repository.
+
+## Team and contributions
+
+| Member | Contributions |
+| --- | --- |
+| Demir Cücü | Data collection, exploratory analysis and preprocessing; ensemble learning; interpretable AI; report integration; repository maintenance |
+| Ali Emre Açıkkol | Regression analysis; association rule mining |
+| Efe Kaan Çağlayan | Additional classification and regression experiments; K-Means; comparison of clustering methods |
+| Görke Göynügür | Classification; hierarchical clustering; DBSCAN |
+
+This project was developed by the team members listed above, with support from AI agents in coding, running additional experiments, and drafting the reports and documentation. The team is responsible for all content and results.
+
+## References and acknowledgements
+
+Earthquake data: Disaster and Emergency Management Authority (AFAD), [Earthquake Catalogue](https://deprem.afad.gov.tr/event-catalog). The data remain subject to AFAD's terms of use. The analysis relies on [scikit-learn](https://scikit-learn.org), [mlxtend](https://rasbt.github.io/mlxtend/), pandas, Matplotlib and seaborn.
+
+- B. Gutenberg and C. F. Richter, "Frequency of earthquakes in California," *Bulletin of the Seismological Society of America*, 34(4), 185–188, 1944.
+- T. Utsu, Y. Ogata and R. S. Matsu'ura, "The centenary of the Omori formula for a decay law of aftershock activity," *Journal of Physics of the Earth*, 43(1), 1–33, 1995.
+- M. Båth, "Lateral inhomogeneities of the upper mantle," *Tectonophysics*, 2(6), 483–514, 1965.
+
+The [final report](reports/final-report.pdf) contains the full bibliography. To cite this project, use [CITATION.cff](CITATION.cff).
