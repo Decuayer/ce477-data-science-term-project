@@ -144,7 +144,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_classification_
 
 - **Preprocessing:** misplaced decimal separators in the coordinates are restored, and records outside the study area or with implausible values are removed.
 - **Classification:** four models on a stratified 60/20/20 split, tuned on the validation set. Columns derived from the magnitude are excluded.
-- **Regression:** three models on a 70/30 split. The depth model excludes the default depth of 7.00 km and depths below 1 km.
+- **Regression:** three models on a 70/30 split. The depth model excludes events at the default depth of 7.00 km and those shallower than 1 km.
 - **Association rules:** Apriori on six discretised attributes per event, with and without the magnitude type.
 - **Clustering:** K-Means and DBSCAN (great-circle distance) on all events; hierarchical clustering on a stratified sample of 4,000.
 - **Ensembles and interpretability:** AdaBoost and random forest compared with paired bootstrap intervals, then explained with partial dependence, ALE and permutation importance.
