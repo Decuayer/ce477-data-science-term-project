@@ -9,7 +9,9 @@
 
 The records come from the [AFAD earthquake catalogue](https://deprem.afad.gov.tr/event-catalog) and were requested from the AFAD event web service in CSV format, with a minimum magnitude of 2.5 and a start date of 1 January 1995. The latest event is dated 5 October 2026. [Notebook 00](../notebooks/00_afad_earthquake_data_collection.ipynb) loads the saved file; it does not download new data.
 
-The data belong to AFAD and remain subject to its terms of use.
+The data belong to AFAD and remain subject to its terms of use. AFAD asks users to name it as the source; see [NOTICE.md](../NOTICE.md).
+
+Since October 2026 the [web service](https://deprem.afad.gov.tr/event-service) returns only the latest 1,000 events, so this file cannot be downloaded again through the service in the same way.
 
 ## Raw catalogue
 

@@ -81,6 +81,8 @@ Where the reports differ, the final report applies: it recomputed the descriptiv
 
 Both files are included in the repository. See [data/README.md](data/README.md) for the collection method, the data dictionary and known quality issues.
 
+The data belong to AFAD and may be used if AFAD is named as the source. See [NOTICE.md](NOTICE.md) for the exact terms.
+
 ## Repository structure
 
 ```text
@@ -172,10 +174,14 @@ This project was developed by the team members listed above, with support from A
 
 ## References and acknowledgements
 
-Earthquake data: Disaster and Emergency Management Authority (AFAD), [Earthquake Catalogue](https://deprem.afad.gov.tr/event-catalog). The data remain subject to AFAD's terms of use. The analysis relies on [scikit-learn](https://scikit-learn.org), [mlxtend](https://rasbt.github.io/mlxtend/), pandas, Matplotlib and seaborn.
+Earthquake data: Disaster and Emergency Management Authority (AFAD), [Earthquake Catalogue](https://deprem.afad.gov.tr/event-catalog). The data remain subject to AFAD's terms of use, quoted in [NOTICE.md](NOTICE.md). The analysis relies on [scikit-learn](https://scikit-learn.org), [mlxtend](https://rasbt.github.io/mlxtend/), pandas, Matplotlib and seaborn.
 
 - B. Gutenberg and C. F. Richter, "Frequency of earthquakes in California," *Bulletin of the Seismological Society of America*, 34(4), 185–188, 1944.
 - T. Utsu, Y. Ogata and R. S. Matsu'ura, "The centenary of the Omori formula for a decay law of aftershock activity," *Journal of Physics of the Earth*, 43(1), 1–33, 1995.
 - M. Båth, "Lateral inhomogeneities of the upper mantle," *Tectonophysics*, 2(6), 483–514, 1965.
 
 The [final report](reports/final-report.pdf) contains the full bibliography. To cite this project, use [CITATION.cff](CITATION.cff).
+
+## License
+
+The team has not chosen a license yet, so no reuse rights are granted for the code, reports and figures. The earthquake data are not ours to license; see [NOTICE.md](NOTICE.md).
