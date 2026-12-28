@@ -1,5 +1,7 @@
 # Notice
 
+The [MIT License](LICENSE) covers only the work of the project team. It does not cover the material below.
+
 ## Earthquake data
 
 `data/afad_earthquake_data_raw.csv` comes from the earthquake catalogue of the Republic of Türkiye, Ministry of Interior, Disaster and Emergency Management Authority (AFAD), Earthquake Department:
@@ -16,6 +18,10 @@ Suggested credit:
 > T.C. İçişleri Bakanlığı Afet ve Acil Durum Yönetimi Başkanlığı, Deprem Dairesi Başkanlığı, Deprem Kataloğu, https://deprem.afad.gov.tr/event-catalog
 
 AFAD did not take part in this project and is not responsible for its results.
+
+## Course material
+
+Texts and instructions of the course CE 477 belong to their authors and are not covered by the license, including quotations of them in the reports.
 
 ## Software
 

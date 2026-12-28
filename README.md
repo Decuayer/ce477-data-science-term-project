@@ -184,4 +184,4 @@ The [final report](reports/final-report.pdf) contains the full bibliography. To 
 
 ## License
 
-The team has not chosen a license yet, so no reuse rights are granted for the code, reports and figures. The earthquake data are not ours to license; see [NOTICE.md](NOTICE.md).
+The team's own code, reports and figures are under the [MIT License](LICENSE). The license does **not** cover the AFAD earthquake data in `data/`, course material or other third-party content. See [NOTICE.md](NOTICE.md).
